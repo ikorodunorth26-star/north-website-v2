@@ -46,7 +46,15 @@ const navigationLinks: NavItem[] = [
 
 const isNavGroup = (item: NavItem): item is { label: string; children: NavLink[] } => "children" in item;
 
-const Header = ({ navigation = navigationLinks, socialLinks }: { navigation?: NavItem[]; socialLinks?: CouncilSocialLink[] }) => {
+const Header = ({
+	navigation = navigationLinks,
+	socialLinks,
+	followLabel = "Follow us",
+}: {
+	navigation?: NavItem[];
+	socialLinks?: CouncilSocialLink[];
+	followLabel?: string;
+}) => {
 	const pathname = usePathname();
 	const [menuOpen, setMenuOpen] = useState(false);
 	const [openMenu, setOpenMenu] = useState<string | null>(null);
@@ -196,7 +204,7 @@ const Header = ({ navigation = navigationLinks, socialLinks }: { navigation?: Na
 								),
 							)}
 							<div className="mt-2 border-t border-white/10 px-2 pb-2 pt-4">
-								<p className="px-2 text-xs font-medium uppercase tracking-[0.08em] text-white/45">Follow us</p>
+								<p className="px-2 text-xs font-medium uppercase tracking-[0.08em] text-white/45">{followLabel}</p>
 								<SocialLinks className="mt-3" tone="nav" showHandles links={socialLinks} />
 							</div>
 						</div>

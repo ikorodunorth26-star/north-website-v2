@@ -4,10 +4,10 @@ import { fetchPublicPage } from "@/lib/api/client";
 import { toFigmaAsset, type PublicImage } from "@/lib/api/images";
 import { aboutCommunity, aboutHistory, aboutImpact, aboutIntroduction, aboutPage, aboutRelated } from "@/lib/content/about";
 import { contactEmails, contactPage, contactPhones, enquiryTopics } from "@/lib/content/contact";
-import { departmentDirectory, departmentReach, departmentsPage } from "@/lib/content/departments";
+import { departmentDetailCopy, departmentDirectory, departmentReach, departmentsPage } from "@/lib/content/departments";
 import type { FigmaAsset } from "@/lib/content/figma-assets";
 import { homeAnnouncements, homeContent, homeDepartments, homeProjects, homeTeamMembers, homeWards } from "@/lib/content/home";
-import { mapPlaces as staticMapPlaces, type MapCategoryId, type MapPlace } from "@/lib/content/map";
+import { mapCategories as staticMapCategories, mapPlaces as staticMapPlaces, type MapCategoryId, type MapPlace } from "@/lib/content/map";
 import { executiveDirectory, executiveOffice, executiveRelated } from "@/lib/content/executive-council";
 import { landmarksPage } from "@/lib/content/landmarks";
 import { legislativeChamber, legislativeDirectory } from "@/lib/content/legislative-house";
@@ -51,7 +51,7 @@ type HomePageContent = {
 	projects?: { eyebrow?: string; title?: string; description?: string; cta?: string };
 	departments?: { eyebrow?: string; title?: string; description?: string; cta?: string };
 	announcements?: { eyebrow?: string; title?: string; description?: string; cta?: string };
-	chairman?: { eyebrow?: string; title?: string; paragraphs?: string[]; cta?: string };
+	chairman?: { eyebrow?: string; title?: string; paragraphs?: string[]; cta?: string; name?: string; role?: string };
 	wards?: { eyebrow?: string; title?: string; description?: string };
 	team?: { eyebrow?: string; title?: string; description?: string; cta?: string };
 	map?: { eyebrow?: string; title?: string; description?: string; cta?: string };
@@ -62,6 +62,10 @@ type HomePageContent = {
 		category?: string;
 		lat?: number;
 		lng?: number;
+	}>;
+	mapCategories?: Array<{
+		id?: string;
+		label?: string;
 	}>;
 	wardCards?: Array<{
 		code?: string;
@@ -225,6 +229,7 @@ export const resolveHomeContent = cache(async () => {
 			map: { ...homeContent.map, ...content?.map },
 		},
 		mapPlaces: readMapPlaces(content?.mapPlaces),
+		mapCategories: readMapCategories(content?.mapCategories),
 	};
 });
 
@@ -248,6 +253,23 @@ function readMapPlaces(value: HomePageContent["mapPlaces"]): MapPlace[] {
 	return places.length ? places : staticMapPlaces;
 }
 
+function readMapCategories(value: HomePageContent["mapCategories"]): Array<{
+	id: MapCategoryId;
+	label: string;
+	dotClassName: string;
+	color: string;
+}> {
+	return staticMapCategories.map((category) => {
+		const stored = value?.find((item) => item.id === category.id);
+		return {
+			id: category.id,
+			label: stored?.label || category.label,
+			dotClassName: category.dotClassName,
+			color: category.color,
+		};
+	});
+}
+
 export const resolveAboutContent = cache(async () => {
 	const page = await fetchPublicPage<{
 		introduction?: { heading?: string; paragraphs?: string[]; caption?: string; imageUrl?: string; image?: PublicImage };
@@ -255,6 +277,7 @@ export const resolveAboutContent = cache(async () => {
 		history?: typeof aboutHistory;
 		community?: { heading?: string; paragraphs?: string[]; cta?: string; href?: string; imageUrl?: string; image?: PublicImage };
 		related?: typeof aboutRelated;
+		landmarksPreview?: Record<string, string>;
 	}>("about");
 
 	const content = page?.content;
@@ -284,6 +307,15 @@ export const resolveAboutContent = cache(async () => {
 				: asImage(content?.community?.image, aboutCommunity.image),
 		},
 		related: content?.related?.links?.length ? { ...aboutRelated, ...content.related } : aboutRelated,
+		landmarksPreview: {
+			eyebrow: content?.landmarksPreview?.eyebrow || "Places & heritage",
+			title: content?.landmarksPreview?.title || "Landmarks & Culture",
+			description:
+				content?.landmarksPreview?.description ||
+				"LASUSTECH, the Odogunyan industries, the Ikorodu–Shagamu road, and Eweye Day in Isiu.",
+			cta: content?.landmarksPreview?.cta || "See all places",
+			empty: content?.landmarksPreview?.empty || "No landmarks are available right now.",
+		},
 	};
 });
 
@@ -293,6 +325,7 @@ export const resolveContactContent = cache(async () => {
 			emails?: { general?: string; administrative?: string };
 			phones?: Array<{ href: string; label: string }>;
 			enquiryTopics?: string[];
+			copy?: Record<string, string>;
 		}>("contact"),
 		fetchPublicPage<{ officeHours?: string; address?: string }>("site_config"),
 	]);
@@ -311,6 +344,7 @@ export const resolveContactContent = cache(async () => {
 		enquiryTopics: page?.content?.enquiryTopics?.length ? page.content.enquiryTopics : [...enquiryTopics],
 		officeHours: site?.content?.officeHours || "Monday – Friday, 8:00am – 4:00pm",
 		address: site?.content?.address || "Ikorodu North, Lagos State",
+		copy: page?.content?.copy,
 	};
 });
 
@@ -322,6 +356,7 @@ export const resolveSuggestProjectContent = cache(async () => {
 		inbox?: string;
 		wards?: string[];
 		categories?: string[];
+		copy?: Record<string, string>;
 	}>("suggest_project");
 
 	return {
@@ -336,6 +371,7 @@ export const resolveSuggestProjectContent = cache(async () => {
 		inbox: page?.content?.inbox || suggestProjectInbox,
 		wards: page?.content?.wards?.length ? page.content.wards : [...suggestProjectWards],
 		categories: page?.content?.categories?.length ? page.content.categories : [...suggestProjectCategories],
+		copy: page?.content?.copy,
 	};
 });
 
@@ -344,6 +380,7 @@ export const resolveDepartmentsPageContent = cache(async () => {
 		directory?: typeof departmentDirectory;
 		reach?: typeof departmentReach;
 		ictPage?: { label?: string; title?: string; description?: string; labelHref?: string };
+		detailCopy?: Partial<typeof departmentDetailCopy>;
 	}>("departments");
 
 	return {
@@ -355,6 +392,7 @@ export const resolveDepartmentsPageContent = cache(async () => {
 		directory: page?.content?.directory ? { ...departmentDirectory, ...page.content.directory } : departmentDirectory,
 		reach: page?.content?.reach ? { ...departmentReach, ...page.content.reach } : departmentReach,
 		ictPage: page?.content?.ictPage,
+		detailCopy: { ...departmentDetailCopy, ...page?.content?.detailCopy },
 	};
 });
 
@@ -533,6 +571,42 @@ export const resolvePageIntro = cache(
 	},
 );
 
+type ListingCategory = { label: string; value: string };
+
+export const resolveListingPage = cache(
+	async (
+		key: string,
+		fallback: {
+			label: string;
+			title: string;
+			description: string;
+			categories: readonly ListingCategory[];
+			copy?: Record<string, string>;
+		},
+	) => {
+		const page = await fetchPublicPage<Record<string, unknown>>(key);
+		const content = page?.content ?? {};
+		const storedCategories = Array.isArray(content.categories)
+			? content.categories
+					.filter((item): item is ListingCategory => Boolean(item && typeof item === "object" && "label" in item && "value" in item))
+					.map((item) => ({ label: String(item.label), value: String(item.value) }))
+			: [];
+		const copy = Object.fromEntries(
+			Object.entries(fallback.copy ?? {}).map(([field, value]) => [
+				field,
+				typeof content[field] === "string" && content[field] ? String(content[field]) : value,
+			]),
+		);
+		return {
+			label: page?.label || fallback.label,
+			title: page?.title || fallback.title,
+			description: page?.description || fallback.description,
+			categories: storedCategories.length ? storedCategories : [...fallback.categories],
+			copy,
+		};
+	},
+);
+
 export const resolveLandmarksPage = cache(async () => {
 	return resolvePageIntro("landmarks", landmarksPage);
 });
@@ -561,6 +635,7 @@ type RevenuePageContent = {
 	actions?: Array<{ intent?: string; title?: string; description?: string }>;
 	steps?: Array<{ label?: string; title?: string; description?: string }>;
 	questions?: Array<{ question?: string; answer?: string }>;
+	copy?: Record<string, string>;
 };
 
 export const resolveRevenuePage = cache(async () => {
@@ -578,5 +653,6 @@ export const resolveRevenuePage = cache(async () => {
 		actions: content?.actions,
 		steps: content?.steps,
 		questions: content?.questions,
+		copy: content?.copy,
 	};
 });

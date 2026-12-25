@@ -18,6 +18,10 @@ type RelatedWorkSectionProps = {
 	departments?: CouncilDepartment[];
 	emptyMessage?: string;
 	tone?: "sand" | "sage" | "cream";
+	newsTitle?: string;
+	desksTitle?: string;
+	viewAllNews?: string;
+	readStory?: string;
 };
 
 const toneClass: Record<NonNullable<RelatedWorkSectionProps["tone"]>, string> = {
@@ -38,6 +42,10 @@ const RelatedWorkSection = ({
 	departments = [],
 	emptyMessage = relatedWorkLabels.wardEmpty,
 	tone = "cream",
+	newsTitle = relatedWorkLabels.wardNewsTitle,
+	desksTitle = relatedWorkLabels.wardDesksTitle,
+	viewAllNews = relatedWorkLabels.viewAllNews,
+	readStory = relatedWorkLabels.readStory,
 }: RelatedWorkSectionProps) => {
 	const hasWork = projects.length > 0 || articles.length > 0;
 	const [leadProject, ...otherProjects] = projects;
@@ -121,15 +129,15 @@ const RelatedWorkSection = ({
 						{articles.length ? (
 							<div>
 								<div className="mb-5 flex items-end justify-between gap-4">
-									<h3 className="text-xl font-bold text-council-green">{relatedWorkLabels.wardNewsTitle}</h3>
+									<h3 className="text-xl font-bold text-council-green">{newsTitle}</h3>
 									<Link href="/news" className="inline-flex items-center gap-1.5 text-sm font-bold text-council-green hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-council-green">
-										{relatedWorkLabels.viewAllNews}
+										{viewAllNews}
 										<ArrowUpRight className="size-3.5" aria-hidden="true" />
 									</Link>
 								</div>
 								<div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
 									{articles.slice(0, 3).map((article) => (
-										<NewsCard key={article.slug} article={article} href={getArticleHref(article.slug)} cta={relatedWorkLabels.readStory} date={article.date} />
+										<NewsCard key={article.slug} article={article} href={getArticleHref(article.slug)} cta={readStory} date={article.date} />
 									))}
 								</div>
 							</div>
@@ -137,7 +145,7 @@ const RelatedWorkSection = ({
 
 						{departments.length ? (
 							<div className="border-t border-council-green/10 pt-8">
-								<p className="text-[11px] font-bold uppercase tracking-[0.14em] text-council-gold">{relatedWorkLabels.wardDesksTitle}</p>
+								<p className="text-[11px] font-bold uppercase tracking-[0.14em] text-council-gold">{desksTitle}</p>
 								<ul className="mt-4 flex flex-wrap gap-2">
 									{departments.map((department) => (
 										<li key={department.slug}>

@@ -24,6 +24,13 @@ type AboutSectionProps = {
 	wards?: HomeWard[];
 	wardCopy?: { eyebrow: string; title: string; description: string };
 	landmarks?: Landmark[];
+	landmarksPreview?: {
+		eyebrow: string;
+		title: string;
+		description: string;
+		cta: string;
+		empty: string;
+	};
 };
 
 const AboutSection = ({
@@ -35,6 +42,7 @@ const AboutSection = ({
 	wards,
 	wardCopy,
 	landmarks,
+	landmarksPreview,
 }: AboutSectionProps) => {
 	return (
 		<>
@@ -90,7 +98,7 @@ const AboutSection = ({
 				</div>
 			</section>
 
-			<AboutLandmarks landmarks={landmarks} />
+			<AboutLandmarks landmarks={landmarks} copy={landmarksPreview} />
 
 			<HomeWardsSection id="communities" copy={wardCopy} wards={wards} />
 

@@ -10,9 +10,26 @@ type ProjectDetailViewProps = {
 	relatedProjects: CouncilProject[];
 	wards?: WardRecord[];
 	departments?: CouncilDepartment[];
+	communitiesLabel?: string;
+	departmentsLabel?: string;
+	backLabel?: string;
+	relatedTitle?: string;
+	cardCta?: string;
+	facebookCta?: string;
 };
 
-const ProjectDetailView = ({ project, relatedProjects, wards, departments }: ProjectDetailViewProps) => {
+const ProjectDetailView = ({
+	project,
+	relatedProjects,
+	wards,
+	departments,
+	communitiesLabel,
+	departmentsLabel,
+	backLabel = "Back to projects",
+	relatedTitle = "Other projects",
+	cardCta = "View project",
+	facebookCta = "Follow updates on Facebook",
+}: ProjectDetailViewProps) => {
 	const linkedWards = getWardsForProject(project, { wards, departments });
 	const linkedDepartments = getDepartmentsForProject(project, { wards, departments });
 
@@ -20,7 +37,7 @@ const ProjectDetailView = ({ project, relatedProjects, wards, departments }: Pro
 		<>
 			<ArticleLayout
 				backHref="/projects"
-				backLabel="Back to projects"
+				backLabel={backLabel}
 				title={project.title}
 				image={project.image}
 				meta={
@@ -38,16 +55,16 @@ const ProjectDetailView = ({ project, relatedProjects, wards, departments }: Pro
 					))}
 				</div>
 				<PhotoGallery photos={project.gallery} />
-				<ContentPlaceLinks wards={linkedWards} departments={linkedDepartments} />
+				<ContentPlaceLinks wards={linkedWards} departments={linkedDepartments} communitiesLabel={communitiesLabel} departmentsLabel={departmentsLabel} />
 				<StoryLink href={councilFacebookUrl} external className="mt-10">
-					Follow updates on Facebook
+					{facebookCta}
 				</StoryLink>
 			</ArticleLayout>
 
 			{relatedProjects.length ? (
 				<section className="overflow-x-clip bg-council-image py-16 lg:py-24">
 					<div className="mx-auto w-full max-w-council px-5 md:px-10 min-[1408px]:px-0">
-						<SectionHeading title="Other projects" />
+						<SectionHeading title={relatedTitle} />
 						<div className="mt-10">
 							<HomeCarousel bleed autoSlide label="other projects">
 								{relatedProjects.map((relatedProject) => (
@@ -55,7 +72,7 @@ const ProjectDetailView = ({ project, relatedProjects, wards, departments }: Pro
 										<NewsCard
 											article={relatedProject}
 											href={`/projects/${relatedProject.slug}`}
-											cta="View project"
+											cta={cardCta}
 											date={relatedProject.date}
 										/>
 									</div>

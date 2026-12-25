@@ -10,9 +10,23 @@ import GalleryCard from "./gallery-card";
 
 type GallerySectionProps = {
 	albums: GalleryAlbum[];
+	categories?: readonly { label: string; value: string }[];
+	heading?: string;
+	eyebrow?: string;
+	filterLabel?: string;
+	filterEmpty?: string;
+	emptyMessage?: string;
 };
 
-const GallerySection = ({ albums }: GallerySectionProps) => {
+const GallerySection = ({
+	albums,
+	categories = galleryCategories,
+	heading = "Event albums",
+	eyebrow = "COUNCIL, PROJECTS & COMMUNITY",
+	filterLabel = "Filter gallery albums by category",
+	filterEmpty = "No albums match this filter. Try another category.",
+	emptyMessage = "No gallery albums are available right now.",
+}: GallerySectionProps) => {
 	const [activeCategory, setActiveCategory] = useState("all");
 
 	const filteredAlbums = useMemo(() => {
@@ -25,14 +39,14 @@ const GallerySection = ({ albums }: GallerySectionProps) => {
 			<div className="mx-auto flex w-full max-w-council flex-col gap-9 px-5 md:px-10 min-[1408px]:px-0">
 				<div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
 					<div className="flex flex-col gap-2">
-						<h2 className="whitespace-nowrap text-[30px] font-medium leading-[36px] tracking-[-0.3px] text-council-green md:text-[32px] md:leading-[44px]">Event albums</h2>
-						<p className="text-xs leading-4 tracking-[0.083em] text-council-gold">COUNCIL, PROJECTS & COMMUNITY</p>
+						<h2 className="whitespace-nowrap text-[30px] font-medium leading-[36px] tracking-[-0.3px] text-council-green md:text-[32px] md:leading-[44px]">{heading}</h2>
+						<p className="text-xs leading-4 tracking-[0.083em] text-council-gold">{eyebrow}</p>
 					</div>
 					<CategoryFilter
-						categories={galleryCategories}
+						categories={categories}
 						activeCategory={activeCategory}
 						onCategoryChange={setActiveCategory}
-						label="Filter gallery albums by category"
+						label={filterLabel}
 					/>
 				</div>
 
@@ -44,7 +58,7 @@ const GallerySection = ({ albums }: GallerySectionProps) => {
 					</div>
 				) : (
 					<div className="rounded-[20px] bg-card p-8 text-council-subtle">
-						{albums.length ? "No albums match this filter. Try another category." : "No gallery albums are available right now."}
+						{albums.length ? filterEmpty : emptyMessage}
 					</div>
 				)}
 			</div>

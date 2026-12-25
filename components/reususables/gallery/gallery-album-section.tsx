@@ -18,9 +18,27 @@ type GalleryAlbumSectionProps = {
 	article?: NewsArticle | null;
 	wards?: WardRecord[];
 	departments?: CouncilDepartment[];
+	communitiesLabel?: string;
+	departmentsLabel?: string;
+	backLabel?: string;
+	relatedNews?: string;
+	photosTitle?: string;
+	moreTitle?: string;
 };
 
-const GalleryAlbumSection = ({ album, albums, article, wards, departments }: GalleryAlbumSectionProps) => {
+const GalleryAlbumSection = ({
+	album,
+	albums,
+	article,
+	wards,
+	departments,
+	communitiesLabel,
+	departmentsLabel,
+	backLabel = "Back to Gallery",
+	relatedNews = "Read the related news story",
+	photosTitle = "All photographs",
+	moreTitle = "More albums",
+}: GalleryAlbumSectionProps) => {
 	const relatedAlbums = albums?.length ? albums.filter((item) => item.slug !== album.slug).slice(0, 3) : getRelatedAlbums(album.slug);
 	const relatedArticle = article ?? getArticle(album.slug);
 	const linkedWards = relatedArticle ? getWardsForNews(relatedArticle, { wards, departments }) : [];
@@ -30,7 +48,7 @@ const GalleryAlbumSection = ({ album, albums, article, wards, departments }: Gal
 		<>
 			<ArticleLayout
 				backHref="/gallery"
-				backLabel="Back to Gallery"
+				backLabel={backLabel}
 				title={album.title}
 				image={album.cover}
 				caption={album.cover.alt}
@@ -49,19 +67,19 @@ const GalleryAlbumSection = ({ album, albums, article, wards, departments }: Gal
 						<Link
 							href={album.relatedNewsHref}
 							className="inline-flex items-center gap-2 text-base font-medium text-council-green transition-colors hover:text-council-lime focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-council-green">
-							Read the related news story
+							{relatedNews}
 							<ArrowUpRight className="size-4" aria-hidden="true" />
 						</Link>
 					</p>
 				) : null}
-				<PhotoGallery photos={album.photos} title="All photographs" previewLimit={album.photos.length} headingId="gallery-album-photos" />
-				<ContentPlaceLinks wards={linkedWards} departments={linkedDepartments} />
+				<PhotoGallery photos={album.photos} title={photosTitle} previewLimit={album.photos.length} headingId="gallery-album-photos" />
+				<ContentPlaceLinks wards={linkedWards} departments={linkedDepartments} communitiesLabel={communitiesLabel} departmentsLabel={departmentsLabel} />
 			</ArticleLayout>
 
 			{relatedAlbums.length ? (
 				<section className="bg-council-image py-16 lg:py-24">
 					<div className="mx-auto w-full max-w-council px-5 md:px-10 min-[1408px]:px-0">
-						<SectionHeading title="More albums" />
+						<SectionHeading title={moreTitle} />
 						<div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
 							{relatedAlbums.map((related) => (
 								<GalleryCard key={related.slug} album={related} />

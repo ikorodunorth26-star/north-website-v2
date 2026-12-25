@@ -22,9 +22,17 @@ type DepartmentDetailSectionProps = {
 	departments?: CouncilDepartment[];
 	projects?: CouncilProject[];
 	articles?: NewsArticle[];
+	copy?: typeof departmentDetailCopy;
+	relatedWork?: {
+		departmentEmpty?: string;
+		wardNewsTitle?: string;
+		wardDesksTitle?: string;
+		viewAllNews?: string;
+		readStory?: string;
+	};
 };
 
-const DepartmentDetailSection = ({ department, hodProfileHref, departments, projects, articles }: DepartmentDetailSectionProps) => {
+const DepartmentDetailSection = ({ department, hodProfileHref, departments, projects, articles, copy = departmentDetailCopy, relatedWork }: DepartmentDetailSectionProps) => {
 	const related = departments?.length
 		? departments.filter((item) => item.slug !== department.slug).slice(0, 3)
 		: getRelatedDepartments(department.slug);
@@ -40,14 +48,14 @@ const DepartmentDetailSection = ({ department, hodProfileHref, departments, proj
 			<section className="bg-background py-16">
 				<div className="mx-auto grid w-full max-w-council items-start gap-10 px-5 md:px-10 lg:grid-cols-[minmax(0,732px)_minmax(280px,420px)] lg:justify-between lg:gap-16 min-[1408px]:px-0">
 					<div>
-						<p className="text-[11px] font-bold uppercase tracking-[0.16em] text-council-gold">{departmentDetailCopy.heading}</p>
+						<p className="text-[11px] font-bold uppercase tracking-[0.16em] text-council-gold">{copy.heading}</p>
 						<h2 className="mt-3 text-[32px] font-medium leading-10 text-council-green sm:text-[42px] sm:leading-[48px]">{department.title}</h2>
 						<div className="mt-5 max-w-[732px] space-y-4 text-lg font-normal leading-7 text-council-subtle">
 							{department.paragraphs.map((paragraph) => (
 								<p key={paragraph}>{paragraph}</p>
 							))}
 						</div>
-						<h3 className="mt-10 text-2xl font-medium leading-8 text-council-green">{departmentDetailCopy.responsibilitiesHeading}</h3>
+						<h3 className="mt-10 text-2xl font-medium leading-8 text-council-green">{copy.responsibilitiesHeading}</h3>
 						<ul className="mt-4 flex max-w-[732px] flex-col gap-3">
 							{department.responsibilities.map((item) => (
 								<li key={item} className="flex gap-3 text-lg font-normal leading-7 text-council-subtle">
@@ -58,7 +66,7 @@ const DepartmentDetailSection = ({ department, hodProfileHref, departments, proj
 						</ul>
 					</div>
 					<aside className="rounded-[24px] bg-white p-6 shadow-soft lg:sticky lg:top-28">
-						<p className="text-xs font-normal uppercase tracking-[0.08em] text-council-subtle">{departmentDetailCopy.deskLabel}</p>
+						<p className="text-xs font-normal uppercase tracking-[0.08em] text-council-subtle">{copy.deskLabel}</p>
 						<div className="mt-5 flex items-center gap-4">
 							<span className="inline-flex size-14 shrink-0 items-center justify-center rounded-full bg-council-lime/45 text-council-green">
 								<Icon className="size-6" aria-hidden="true" />
@@ -75,7 +83,7 @@ const DepartmentDetailSection = ({ department, hodProfileHref, departments, proj
 										<Phone className="size-4" aria-hidden="true" />
 									</span>
 									<div>
-										<p className="text-xs font-medium uppercase tracking-[0.08em] text-council-subtle">{departmentDetailCopy.phoneLabel}</p>
+										<p className="text-xs font-medium uppercase tracking-[0.08em] text-council-subtle">{copy.phoneLabel}</p>
 										<a href={hodPhoneHref} className="text-base font-medium text-council-green hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-council-green">
 											{hodPhone}
 										</a>
@@ -87,7 +95,7 @@ const DepartmentDetailSection = ({ department, hodProfileHref, departments, proj
 									<Mail className="size-4" aria-hidden="true" />
 								</span>
 								<div className="min-w-0">
-									<p className="text-xs font-medium uppercase tracking-[0.08em] text-council-subtle">{departmentDetailCopy.emailLabel}</p>
+									<p className="text-xs font-medium uppercase tracking-[0.08em] text-council-subtle">{copy.emailLabel}</p>
 									<a
 										href={`mailto:${department.email}`}
 										className="block break-all text-base font-medium text-council-green hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-council-green">
@@ -102,8 +110,8 @@ const DepartmentDetailSection = ({ department, hodProfileHref, departments, proj
 
 			<section className="bg-[#F8F7F2] py-16 lg:py-20">
 				<div className="mx-auto w-full max-w-council px-5 md:px-10 min-[1408px]:px-0">
-					<p className="text-[11px] font-bold uppercase tracking-[0.16em] text-council-gold">{departmentDetailCopy.hodProfileHeading}</p>
-					<h2 className="mt-3 text-[32px] font-medium leading-10 text-council-green sm:text-[42px] sm:leading-[48px]">Meet the Head of Department</h2>
+					<p className="text-[11px] font-bold uppercase tracking-[0.16em] text-council-gold">{copy.hodProfileHeading}</p>
+							<h2 className="mt-3 text-[32px] font-medium leading-10 text-council-green sm:text-[42px] sm:leading-[48px]">{copy.hodMeetHeading}</h2>
 					<article className="mt-8 overflow-hidden rounded-[28px] bg-white shadow-soft lg:grid lg:grid-cols-[minmax(240px,320px)_minmax(0,1fr)]">
 						<div className="relative aspect-[4/5] bg-council-green/5 lg:aspect-auto lg:min-h-[420px]">
 							{department.head.image ? (
@@ -126,7 +134,7 @@ const DepartmentDetailSection = ({ department, hodProfileHref, departments, proj
 							)}
 						</div>
 						<div className="flex flex-col justify-center p-6 sm:p-8 lg:p-10">
-							<p className="text-xs font-medium uppercase tracking-[0.08em] text-council-subtle">{departmentDetailCopy.headLabel}</p>
+							<p className="text-xs font-medium uppercase tracking-[0.08em] text-council-subtle">{copy.headLabel}</p>
 							<h3 className="mt-2 text-[28px] font-medium leading-9 text-council-green sm:text-[34px] sm:leading-10">{department.head.name}</h3>
 							<p className="mt-2 text-base font-medium leading-6 text-council-subtle sm:text-lg sm:leading-7">{department.head.role}</p>
 							{hodPhone && hodPhoneHref ? (
@@ -135,7 +143,7 @@ const DepartmentDetailSection = ({ department, hodProfileHref, departments, proj
 										<Phone className="size-5" aria-hidden="true" />
 									</span>
 									<div>
-										<p className="text-xs font-medium uppercase tracking-[0.08em] text-council-subtle">{departmentDetailCopy.hodPhoneLabel}</p>
+										<p className="text-xs font-medium uppercase tracking-[0.08em] text-council-subtle">{copy.hodPhoneLabel}</p>
 										<a href={hodPhoneHref} className="mt-1 block text-lg font-medium text-council-green hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-council-green">
 											{hodPhone}
 										</a>
@@ -146,7 +154,7 @@ const DepartmentDetailSection = ({ department, hodProfileHref, departments, proj
 								<Link
 									href={hodProfileHref}
 									className="mt-6 inline-flex w-fit items-center gap-2 text-base font-bold text-council-green hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-council-green">
-									{departmentDetailCopy.hodViewProfile}
+									{copy.hodViewProfile}
 									<ArrowUpRight className="size-4" aria-hidden="true" />
 								</Link>
 							) : null}
@@ -159,11 +167,11 @@ const DepartmentDetailSection = ({ department, hodProfileHref, departments, proj
 				<div className="mx-auto w-full max-w-council px-5 md:px-10 min-[1408px]:px-0">
 					<div className="flex flex-col gap-4 border-b border-council-green/10 pb-8 sm:flex-row sm:items-end sm:justify-between">
 						<div>
-							<p className="text-[11px] font-bold uppercase tracking-[0.16em] text-council-gold">From this desk</p>
-							<h2 className="mt-3 text-[32px] font-medium leading-10 text-council-green sm:text-[42px] sm:leading-[48px]">{departmentDetailCopy.newsHeading}</h2>
+							<p className="text-[11px] font-bold uppercase tracking-[0.16em] text-council-gold">{copy.newsEyebrow}</p>
+							<h2 className="mt-3 text-[32px] font-medium leading-10 text-council-green sm:text-[42px] sm:leading-[48px]">{copy.newsHeading}</h2>
 						</div>
 						<Link href="/news" className="inline-flex items-center gap-1.5 text-sm font-bold text-council-green hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-council-green">
-							{departmentDetailCopy.viewAllNews}
+							{copy.viewAllNews}
 							<ArrowUpRight className="size-3.5" aria-hidden="true" />
 						</Link>
 					</div>
@@ -171,30 +179,34 @@ const DepartmentDetailSection = ({ department, hodProfileHref, departments, proj
 						<ul className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
 							{linkedNews.map((article) => (
 								<li key={article.slug}>
-									<NewsCard article={article} href={getArticleHref(article.slug)} cta={departmentDetailCopy.newsCta} date={article.date} />
+									<NewsCard article={article} href={getArticleHref(article.slug)} cta={copy.newsCta} date={article.date} />
 								</li>
 							))}
 						</ul>
 					) : (
-						<p className="mt-10 text-base font-medium text-council-subtle">{departmentDetailCopy.newsEmpty}</p>
+						<p className="mt-10 text-base font-medium text-council-subtle">{copy.newsEmpty}</p>
 					)}
 				</div>
 			</section>
 
 			{linkedProjects.length ? (
 				<RelatedWorkSection
-					eyebrow="On record"
+					eyebrow={copy.projectsEyebrow}
 					title={`Projects from ${department.title}`}
 					projects={linkedProjects}
 					articles={[]}
-					emptyMessage={relatedWorkLabels.departmentEmpty}
+					emptyMessage={relatedWork?.departmentEmpty || relatedWorkLabels.departmentEmpty}
+					newsTitle={relatedWork?.wardNewsTitle}
+					desksTitle={relatedWork?.wardDesksTitle}
+					viewAllNews={relatedWork?.viewAllNews}
+					readStory={relatedWork?.readStory}
 					tone="sage"
 				/>
 			) : null}
 
 			<section className="bg-background py-16">
 				<div className="mx-auto w-full max-w-council px-5 md:px-10 min-[1408px]:px-0">
-					<h2 className="text-[32px] font-medium leading-10 text-council-green sm:text-[42px] sm:leading-[48px]">{departmentDetailCopy.relatedTitle}</h2>
+					<h2 className="text-[32px] font-medium leading-10 text-council-green sm:text-[42px] sm:leading-[48px]">{copy.relatedTitle}</h2>
 					<ul className="mt-8 grid gap-6 lg:grid-cols-3">
 						{related.map((item) => {
 							const RelatedIcon = departmentIcons[item.icon];
@@ -210,7 +222,7 @@ const DepartmentDetailSection = ({ department, hodProfileHref, departments, proj
 										<Link
 											href={departmentHref(item.slug)}
 											className="mt-auto inline-flex w-fit items-center gap-2 pt-6 text-lg font-bold text-council-green focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-council-green">
-											{departmentDetailCopy.profileLabel}
+											{copy.profileLabel}
 											<ArrowUpRight className="size-[18px]" aria-hidden="true" />
 										</Link>
 									</article>

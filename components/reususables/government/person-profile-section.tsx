@@ -7,6 +7,17 @@ import { personPhoneHref, personProfileCopy, type PersonProfile } from "@/lib/co
 
 type PersonProfileSectionProps = {
 	person: PersonProfile;
+	copy?: {
+		label: string;
+		biographyHeading: string;
+		highlightsHeading: string;
+		contactHeading: string;
+		emailLabel: string;
+		phoneLabel: string;
+		contactEmpty: string;
+		viewProfile: string;
+		departmentLabel: string;
+	};
 };
 
 const teamBackHref: Record<PersonProfile["team"], string> = {
@@ -23,7 +34,20 @@ const teamBackLabel: Record<PersonProfile["team"], string> = {
 	nulge: "NULGE Exco",
 };
 
-const PersonProfileSection = ({ person }: PersonProfileSectionProps) => {
+const PersonProfileSection = ({
+	person,
+	copy = {
+		label: personProfileCopy.label,
+		biographyHeading: "Biography",
+		highlightsHeading: personProfileCopy.highlightsHeading,
+		contactHeading: personProfileCopy.contactHeading,
+		emailLabel: "Email",
+		phoneLabel: "Phone",
+		contactEmpty: "Contact details will appear here when published.",
+		viewProfile: personProfileCopy.viewProfile,
+		departmentLabel: personProfileCopy.departmentLabel,
+	},
+}: PersonProfileSectionProps) => {
 	const paragraphs = person.bio
 		.split(/\n\s*\n/)
 		.map((part) => part.trim())
@@ -44,7 +68,7 @@ const PersonProfileSection = ({ person }: PersonProfileSectionProps) => {
 							<ArrowLeft className="size-4" aria-hidden="true" />
 							{backLabel}
 						</Link>
-						<p className="mt-8 text-[11px] font-bold uppercase tracking-[0.16em] text-council-gold">{personProfileCopy.label}</p>
+						<p className="mt-8 text-[11px] font-bold uppercase tracking-[0.16em] text-council-gold">{copy.label}</p>
 						<h1 className="mt-4 max-w-[720px] text-[42px] font-medium leading-[46px] tracking-[-0.84px] text-white md:text-[52px] md:leading-[56px] lg:text-[64px] lg:leading-[68px] lg:tracking-[-1.28px]">
 							{person.name}
 						</h1>
@@ -67,7 +91,7 @@ const PersonProfileSection = ({ person }: PersonProfileSectionProps) => {
 			<section className="bg-background py-16 lg:py-20">
 				<div className="mx-auto grid w-full max-w-council items-start gap-10 px-5 md:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(260px,360px)] lg:gap-16 min-[1408px]:px-0">
 					<div>
-						<p className="text-[11px] font-bold uppercase tracking-[0.16em] text-council-gold">Biography</p>
+						<p className="text-[11px] font-bold uppercase tracking-[0.16em] text-council-gold">{copy.biographyHeading}</p>
 						<div className="mt-5 max-w-[720px] space-y-4 text-lg font-normal leading-7 text-council-subtle">
 							{paragraphs.map((paragraph) => (
 								<p key={paragraph}>{paragraph}</p>
@@ -75,7 +99,7 @@ const PersonProfileSection = ({ person }: PersonProfileSectionProps) => {
 						</div>
 						{highlights.length ? (
 							<div className="mt-12">
-								<h2 className="text-2xl font-medium leading-8 text-council-green">{personProfileCopy.highlightsHeading}</h2>
+								<h2 className="text-2xl font-medium leading-8 text-council-green">{copy.highlightsHeading}</h2>
 								<ul className="mt-5 flex flex-col gap-3">
 									{highlights.map((item) => (
 										<li key={item} className="flex gap-3 text-base font-normal leading-7 text-council-subtle">
@@ -89,7 +113,7 @@ const PersonProfileSection = ({ person }: PersonProfileSectionProps) => {
 					</div>
 
 					<aside className="rounded-[24px] bg-white p-6 shadow-soft lg:sticky lg:top-28">
-						<p className="text-xs font-medium uppercase tracking-[0.08em] text-council-subtle">{personProfileCopy.contactHeading}</p>
+						<p className="text-xs font-medium uppercase tracking-[0.08em] text-council-subtle">{copy.contactHeading}</p>
 						<div className="mt-5 space-y-4">
 							{person.email ? (
 								<a
@@ -99,7 +123,7 @@ const PersonProfileSection = ({ person }: PersonProfileSectionProps) => {
 										<Mail className="size-4" aria-hidden="true" />
 									</span>
 									<span className="min-w-0">
-										<span className="block text-xs font-medium uppercase tracking-[0.08em] text-council-subtle">Email</span>
+										<span className="block text-xs font-medium uppercase tracking-[0.08em] text-council-subtle">{copy.emailLabel}</span>
 										<span className="mt-1 block break-all text-base font-medium text-council-green">{person.email}</span>
 									</span>
 								</a>
@@ -112,19 +136,19 @@ const PersonProfileSection = ({ person }: PersonProfileSectionProps) => {
 										<Phone className="size-4" aria-hidden="true" />
 									</span>
 									<span className="min-w-0">
-										<span className="block text-xs font-medium uppercase tracking-[0.08em] text-council-subtle">Phone</span>
+										<span className="block text-xs font-medium uppercase tracking-[0.08em] text-council-subtle">{copy.phoneLabel}</span>
 										<span className="mt-1 block text-base font-medium text-council-green">{person.phone}</span>
 									</span>
 								</a>
 							) : null}
 							{!person.email && !person.phone ? (
-								<p className="text-sm leading-6 text-council-subtle">Contact details will appear here when published.</p>
+								<p className="text-sm leading-6 text-council-subtle">{copy.contactEmpty}</p>
 							) : null}
 						</div>
 
 						{department ? (
 							<div className="mt-6 border-t border-council-green/10 pt-6">
-								<p className="text-xs font-medium uppercase tracking-[0.08em] text-council-subtle">{personProfileCopy.departmentLabel}</p>
+								<p className="text-xs font-medium uppercase tracking-[0.08em] text-council-subtle">{copy.departmentLabel}</p>
 								<Link
 									href={departmentHref(department.slug)}
 									className="mt-3 inline-flex items-center gap-2 text-base font-bold text-council-green hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-council-green">

@@ -51,6 +51,7 @@ type RevenuePortalCopy = {
 	actions?: Array<{ intent?: string; title?: string; description?: string }>;
 	steps?: Array<{ label?: string; title?: string; description?: string }>;
 	questions?: Array<{ question?: string; answer?: string }>;
+	copy?: Record<string, string>;
 };
 
 const RevenuePortal = ({ copy }: { copy?: RevenuePortalCopy }) => {
@@ -93,6 +94,40 @@ const RevenuePortal = ({ copy }: { copy?: RevenuePortalCopy }) => {
 		}))
 		.filter((item) => item.question);
 	const officeEmail = copy?.officeEmail || revenueOfficeEmail;
+	const wording = {
+		actionsHeading: copy?.copy?.actionsHeading || "What would you like to do?",
+		continueLabel: copy?.copy?.continueLabel || "Continue →",
+		featureSecureTitle: copy?.copy?.featureSecureTitle || "Secure payments",
+		featureSecureDescription: copy?.copy?.featureSecureDescription || "Bank-grade checkout, powered by Paystack.",
+		featureReceiptTitle: copy?.copy?.featureReceiptTitle || "Instant receipts",
+		featureReceiptDescription: copy?.copy?.featureReceiptDescription || "An SMS receipt the moment your payment clears.",
+		featureAlwaysTitle: copy?.copy?.featureAlwaysTitle || "Always available",
+		featureAlwaysDescription: copy?.copy?.featureAlwaysDescription || "Pay anytime, from any phone or computer.",
+		stepsEyebrow: copy?.copy?.stepsEyebrow || "HOW IT WORKS",
+		stepsHeading: copy?.copy?.stepsHeading || "Four simple steps",
+		helpEyebrow: copy?.copy?.helpEyebrow || "NEED HELP?",
+		helpHeading: copy?.copy?.helpHeading || "Where to find your notice number",
+		noticeTitle: copy?.copy?.noticeTitle || "Demand notice number",
+		noticeDescription: copy?.copy?.noticeDescription || "Printed at the top right of your notice. Use it to pay that bill.",
+		rinTitle: copy?.copy?.rinTitle || "RIN (Revenue Identification Number)",
+		rinDescription: copy?.copy?.rinDescription || "Printed under your name and address. Use it to see all your bills.",
+		faqHeading: copy?.copy?.faqHeading || "Frequently asked questions",
+		officeEyebrow: copy?.copy?.officeEyebrow || "REVENUE OFFICE",
+		officeHeading: copy?.copy?.officeHeading || "Need help with a payment?",
+		officeDescription: copy?.copy?.officeDescription || "Visit or contact the Ikorodu North LCDA Revenue Office for help with notices, RINs and receipts.",
+		addressLabel: copy?.copy?.addressLabel || "ADDRESS",
+		phoneLabel: copy?.copy?.phoneLabel || "PHONE",
+		emailLabel: copy?.copy?.emailLabel || "EMAIL",
+		hoursLabel: copy?.copy?.hoursLabel || "OFFICE HOURS",
+		officeAddress: copy?.copy?.officeAddress || "Council Secretariat, Isiu Town, Ikorodu–Shagamu Road, Ikorodu 104101, Lagos State",
+		officePhone: copy?.copy?.officePhone || "+234 816 544 2373",
+		officeHours: copy?.copy?.officeHours || "8:00 AM - 4:00 PM",
+	};
+	const featureCopy = [
+		{ ...features[0], title: wording.featureSecureTitle, description: wording.featureSecureDescription },
+		{ ...features[1], title: wording.featureReceiptTitle, description: wording.featureReceiptDescription },
+		{ ...features[2], title: wording.featureAlwaysTitle, description: wording.featureAlwaysDescription },
+	];
 
 	return (
 		<div className="bg-[#f8f5ed] text-[#173d32]">
@@ -137,7 +172,7 @@ const RevenuePortal = ({ copy }: { copy?: RevenuePortalCopy }) => {
 			<section className="bg-[linear-gradient(180deg,#173d32_24%,#0f2922_100%)] py-14 text-white lg:py-24">
 				<div className={column}>
 					<h2 className="text-[26px] font-medium leading-9 text-white md:text-[34px] md:leading-[42px] lg:text-[42px] lg:leading-[50px]">
-						What would you like to do?
+						{wording.actionsHeading}
 					</h2>
 					<div className="mt-10 grid gap-6 lg:grid-cols-3">
 						{(actions.length ? actions : revenueActions).map((action) => {
@@ -152,7 +187,7 @@ const RevenuePortal = ({ copy }: { copy?: RevenuePortalCopy }) => {
 									<Link
 										href={`/revenue?intent=${action.intent}#lookup`}
 										className="mt-auto pt-4 text-base font-bold text-[#ddeb9d] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#ddeb9d]">
-										Continue →
+										{wording.continueLabel}
 									</Link>
 								</article>
 							);
@@ -163,7 +198,7 @@ const RevenuePortal = ({ copy }: { copy?: RevenuePortalCopy }) => {
 
 			<section className="border-t border-[#ddeb9d]/10 bg-[#173d32] py-16 text-white">
 				<div className={`${column} grid gap-10 lg:grid-cols-3`}>
-					{features.map((feature) => {
+					{featureCopy.map((feature) => {
 						const Icon = feature.icon;
 						return (
 							<div key={feature.title} className="flex gap-4">
@@ -182,9 +217,9 @@ const RevenuePortal = ({ copy }: { copy?: RevenuePortalCopy }) => {
 
 			<section className="bg-[#f8f5ed] py-16 lg:py-24">
 				<div className={column}>
-					<p className="text-xs font-bold leading-4 tracking-[0.08em] text-[#c39828]">HOW IT WORKS</p>
+					<p className="text-xs font-bold leading-4 tracking-[0.08em] text-[#c39828]">{wording.stepsEyebrow}</p>
 					<h2 className="mt-3 text-[26px] font-medium leading-9 md:text-[34px] md:leading-[42px] lg:text-[42px] lg:leading-[50px]">
-						Four simple steps
+						{wording.stepsHeading}
 					</h2>
 					<ol className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
 						{(steps.length ? steps : revenueSteps).map((step, index) => (
@@ -206,22 +241,22 @@ const RevenuePortal = ({ copy }: { copy?: RevenuePortalCopy }) => {
 			<section className="bg-[#e8e9df] py-16 lg:py-24">
 				<div className={`${column} grid items-center gap-12 lg:grid-cols-2 lg:gap-20`}>
 					<div>
-						<p className="text-xs font-bold leading-4 tracking-[0.08em] text-[#c39828]">NEED HELP?</p>
+						<p className="text-xs font-bold leading-4 tracking-[0.08em] text-[#c39828]">{wording.helpEyebrow}</p>
 						<h2 className="mt-4 max-w-[640px] text-[26px] font-medium leading-9 md:text-[34px] md:leading-[42px] lg:text-[42px] lg:leading-[50px]">
-							Where to find your notice number
+							{wording.helpHeading}
 						</h2>
 						<div className="mt-6 flex gap-4">
 							<span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white text-[15px] font-bold">1</span>
 							<div>
-								<h3 className="text-lg font-bold leading-6">Demand notice number</h3>
-								<p className="mt-1 text-[15px] leading-6 text-[#54665e]">Printed at the top right of your notice. Use it to pay that bill.</p>
+								<h3 className="text-lg font-bold leading-6">{wording.noticeTitle}</h3>
+								<p className="mt-1 text-[15px] leading-6 text-[#54665e]">{wording.noticeDescription}</p>
 							</div>
 						</div>
 						<div className="mt-4 flex gap-4">
 							<span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white text-[15px] font-bold">2</span>
 							<div>
-								<h3 className="text-lg font-bold leading-6">RIN (Revenue Identification Number)</h3>
-								<p className="mt-1 text-[15px] leading-6 text-[#54665e]">Printed under your name and address. Use it to see all your bills.</p>
+								<h3 className="text-lg font-bold leading-6">{wording.rinTitle}</h3>
+								<p className="mt-1 text-[15px] leading-6 text-[#54665e]">{wording.rinDescription}</p>
 							</div>
 						</div>
 					</div>
@@ -232,7 +267,7 @@ const RevenuePortal = ({ copy }: { copy?: RevenuePortalCopy }) => {
 			<section className="bg-[#e8e9df] pb-16 lg:pb-24" aria-labelledby="revenue-faq-heading">
 				<div className={column}>
 					<h2 id="revenue-faq-heading" className="text-[26px] font-medium leading-9 md:text-[34px] md:leading-[42px] lg:text-[42px] lg:leading-[50px]">
-						Frequently asked questions
+						{wording.faqHeading}
 					</h2>
 					<div className="mt-10">
 						<RevenueFaq questions={questions.length ? questions : revenueQuestions} />
@@ -244,30 +279,30 @@ const RevenuePortal = ({ copy }: { copy?: RevenuePortalCopy }) => {
 				<div className={column}>
 					<div className="grid gap-10 rounded-[20px] bg-[#fffdf8] p-6 sm:p-12 lg:grid-cols-2 lg:gap-12">
 						<div>
-							<p className="text-xs font-bold leading-4 tracking-[0.08em] text-[#c39828]">REVENUE OFFICE</p>
+							<p className="text-xs font-bold leading-4 tracking-[0.08em] text-[#c39828]">{wording.officeEyebrow}</p>
 							<h2 className="mt-3 text-[26px] font-medium leading-9 md:text-[34px] md:leading-[42px] lg:text-[42px] lg:leading-[50px]">
-								Need help with a payment?
+								{wording.officeHeading}
 							</h2>
 							<p className="mt-3 max-w-[385px] text-base font-medium leading-[26px] text-[#54665e]">
-								Visit or contact the Ikorodu North LCDA Revenue Office for help with notices, RINs and receipts.
+								{wording.officeDescription}
 							</p>
 						</div>
 						<div className="flex flex-col gap-6">
-							<ContactRow icon={MapPin} label="ADDRESS">
-								Council Secretariat, Isiu Town, Ikorodu–Shagamu Road, Ikorodu 104101, Lagos State
+							<ContactRow icon={MapPin} label={wording.addressLabel}>
+								{wording.officeAddress}
 							</ContactRow>
-							<ContactRow icon={Phone} label="PHONE">
-								<a href="tel:+2348165442373" className="focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#173d32]">
-									+234 816 544 2373
+							<ContactRow icon={Phone} label={wording.phoneLabel}>
+								<a href={`tel:${wording.officePhone.replace(/[^\d+]/g, "")}`} className="focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#173d32]">
+									{wording.officePhone}
 								</a>
 							</ContactRow>
-							<ContactRow icon={Mail} label="EMAIL">
+							<ContactRow icon={Mail} label={wording.emailLabel}>
 								<a href={`mailto:${officeEmail}`} className="break-all focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#173d32]">
 									{officeEmail}
 								</a>
 							</ContactRow>
-							<ContactRow icon={Clock} label="OFFICE HOURS">
-								8:00 AM - 4:00 PM
+							<ContactRow icon={Clock} label={wording.hoursLabel}>
+								{wording.officeHours}
 							</ContactRow>
 						</div>
 					</div>

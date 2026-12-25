@@ -12,6 +12,7 @@ export {
 	resolveManagementPage,
 	resolveNulgePage,
 	resolvePageIntro,
+	resolveListingPage,
 	resolveLegalDocument,
 	resolveRevenuePage,
 	resolveSuggestProjectContent,

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { MapPin, Minus, Plus, RotateCcw } from "lucide-react";
 import type { CircleMarker, LatLngTuple, Map as LeafletMap } from "leaflet";
 
-import { fullMapHref, mapCategories, mapCategoryById, mapPlaces as staticMapPlaces, type MapCategoryId, type MapPlace } from "@/lib/content/map";
+import { fullMapHref, mapCategories, mapPlaces as staticMapPlaces, type MapCategoryId, type MapPlace } from "@/lib/content/map";
 import { homeContent } from "@/lib/content/home";
 import { cn } from "@/lib/utils";
 
@@ -22,9 +22,27 @@ const initialView = { lat: 6.65, lng: 3.55, zoom: 12 };
 
 const toTuples = (points: { lat: number; lng: number }[]): LatLngTuple[] => points.map((point) => [point.lat, point.lng]);
 
-const HomeMapExplorer = ({ places = staticMapPlaces }: { places?: MapPlace[] }) => {
+const HomeMapExplorer = ({
+	places = staticMapPlaces,
+	categories = mapCategories,
+	cta = homeContent.map.cta,
+}: {
+	places?: MapPlace[];
+	categories?: ReadonlyArray<{
+		id: MapCategoryId;
+		label: string;
+		dotClassName: string;
+		color: string;
+	}>;
+	cta?: string;
+}) => {
 	const mapPlaces = places.length ? places : staticMapPlaces;
-	const { map } = homeContent;
+	const mapCategoryList = categories.length ? categories : mapCategories;
+	const categoryById = Object.fromEntries(mapCategoryList.map((category) => [category.id, category])) as Record<
+		MapCategoryId,
+		{ id: MapCategoryId; label: string; dotClassName: string; color: string }
+	>;
+	const mapCta = cta || homeContent.map.cta;
 	const mapElementRef = useRef<MapHost>(null);
 	const mapRef = useRef<LeafletMap | null>(null);
 	const markersRef = useRef<PlacedMarker[]>([]);
@@ -57,7 +75,7 @@ const HomeMapExplorer = ({ places = staticMapPlaces }: { places?: MapPlace[] }) 
 				.addTo(mapInstance);
 
 			const placed = mapPlaces.map((place) => {
-				const category = mapCategoryById[place.category];
+				const category = categoryById[place.category];
 				const marker = leaflet
 					.circleMarker([place.lat, place.lng], {
 						radius: 9,
@@ -92,7 +110,7 @@ const HomeMapExplorer = ({ places = staticMapPlaces }: { places?: MapPlace[] }) 
 			markersRef.current = [];
 			setReady(false);
 		};
-	}, [mapPlaces]);
+	}, [categoryById, mapPlaces]);
 
 	useEffect(() => {
 		const mapInstance = mapElementRef.current?.__ikoroduMap ?? mapRef.current;
@@ -191,7 +209,7 @@ const HomeMapExplorer = ({ places = staticMapPlaces }: { places?: MapPlace[] }) 
 			<aside className="flex h-full flex-col rounded-[20px] bg-card p-6 shadow-soft lg:p-7" aria-label="Mapped facility categories">
 				<h3 className="text-[22px] font-medium leading-7 text-council-green">Map Features</h3>
 				<div className="mt-6 space-y-2">
-					{mapCategories.map((category) => {
+					{mapCategoryList.map((category) => {
 						const count = mapPlaces.filter((place) => place.category === category.id).length;
 						const selected = activeCategory === category.id;
 						const countLabel = `${count} ${count === 1 ? "location" : "locations"}`;
@@ -217,7 +235,7 @@ const HomeMapExplorer = ({ places = staticMapPlaces }: { places?: MapPlace[] }) 
 					target="_blank"
 					rel="noreferrer"
 					className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-[32px] bg-council-green px-5 py-[15px] text-base font-medium leading-[22px] text-white transition-transform hover:-translate-y-0.5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0 lg:mt-auto">
-					{map.cta}
+					{mapCta}
 				</Link>
 			</aside>
 		</div>

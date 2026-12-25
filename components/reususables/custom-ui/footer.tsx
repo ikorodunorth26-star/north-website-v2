@@ -48,6 +48,13 @@ type FooterProps = {
 	phone?: { href: string; label: string };
 	address?: string;
 	socialLinks?: CouncilSocialLink[];
+	governmentLinks?: Array<{ href: string; label: string }>;
+	exploreLinks?: Array<{ href: string; label: string }>;
+	governmentHeading?: string;
+	wardsHeading?: string;
+	exploreHeading?: string;
+	contactHeading?: string;
+	followLabel?: string;
 };
 
 const Footer = ({
@@ -62,6 +69,13 @@ const Footer = ({
 	phone = { href: "tel:+2348165442373", label: "+234 816 544 2373" },
 	address = "Ikorodu North, Lagos State",
 	socialLinks,
+	governmentLinks: governmentMenu = governmentLinks,
+	exploreLinks: exploreMenu = exploreLinks,
+	governmentHeading = "Government",
+	wardsHeading = "Wards",
+	exploreHeading = "Explore",
+	contactHeading = "Contact the council",
+	followLabel = "Follow us",
 }: FooterProps) => {
 	return (
 		<footer className="relative isolate overflow-hidden bg-council-dark text-council-cream">
@@ -97,15 +111,15 @@ const Footer = ({
 						</Link>
 						<p className="mt-6 max-w-[320px] text-base leading-[25.6px] text-council-footer">{tagline}</p>
 						<div className="mt-6">
-							<p className="text-sm font-medium leading-5 text-council-cream">Follow us</p>
+							<p className="text-sm font-medium leading-5 text-council-cream">{followLabel}</p>
 							<SocialLinks className="mt-3" tone="footer" showHandles links={socialLinks} />
 						</div>
 					</div>
 
 					<nav aria-label="Government">
-						<h3 className="text-base font-medium leading-[22px] text-council-cream">Government</h3>
+						<h3 className="text-base font-medium leading-[22px] text-council-cream">{governmentHeading}</h3>
 						<ul className="mt-6 space-y-3">
-							{governmentLinks.map((link) => (
+							{governmentMenu.map((link) => (
 								<li key={link.href}>
 									<Link
 										href={link.href}
@@ -118,7 +132,7 @@ const Footer = ({
 					</nav>
 
 					<nav aria-label="Wards">
-						<h3 className="text-base font-medium leading-[22px] text-council-cream">Wards</h3>
+						<h3 className="text-base font-medium leading-[22px] text-council-cream">{wardsHeading}</h3>
 						<ul className="mt-6 space-y-3">
 							{wardLinks.map((link) => (
 								<li key={link.href}>
@@ -133,9 +147,9 @@ const Footer = ({
 					</nav>
 
 					<nav aria-label="Explore the council">
-						<h3 className="text-base font-medium leading-[22px] text-council-cream">Explore</h3>
+						<h3 className="text-base font-medium leading-[22px] text-council-cream">{exploreHeading}</h3>
 						<ul className="mt-6 space-y-3">
-							{exploreLinks.map((link) => (
+							{exploreMenu.map((link) => (
 								<li key={link.href}>
 									<Link
 										href={link.href}
@@ -148,7 +162,7 @@ const Footer = ({
 					</nav>
 
 					<div>
-						<h3 className="text-base font-medium leading-[22px] text-council-cream">Contact the council</h3>
+						<h3 className="text-base font-medium leading-[22px] text-council-cream">{contactHeading}</h3>
 						<div className="mt-6 space-y-3 text-base leading-6 text-council-footer">
 							{emails.map((email) => (
 								<p key={email}>

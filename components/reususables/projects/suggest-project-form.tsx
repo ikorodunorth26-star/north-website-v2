@@ -43,10 +43,42 @@ const SuggestProjectForm = ({
 	inbox = suggestProjectInbox,
 	wards = suggestProjectWards,
 	categories = suggestProjectCategories,
+	copy = {
+		formEyebrow: "Suggestion form",
+		formHeading: "Tell us about the project",
+		formIntro: "Fields marked * are required.",
+		nameLabel: "Full name *",
+		phoneLabel: "Phone number *",
+		emailLabel: "Email address (optional)",
+		wardLabel: "Ward or community *",
+		categoryLabel: "Project category *",
+		titleLabel: "Project title *",
+		locationLabel: "Location or landmark *",
+		descriptionLabel: "Project description *",
+		beneficiariesLabel: "Who benefits?",
+		photosLabel: "Photos (optional)",
+		submitLabel: "Submit suggestion",
+	},
 }: {
 	inbox?: string;
 	wards?: readonly string[];
 	categories?: readonly string[];
+	copy?: {
+		formEyebrow: string;
+		formHeading: string;
+		formIntro: string;
+		nameLabel: string;
+		phoneLabel: string;
+		emailLabel: string;
+		wardLabel: string;
+		categoryLabel: string;
+		titleLabel: string;
+		locationLabel: string;
+		descriptionLabel: string;
+		beneficiariesLabel: string;
+		photosLabel: string;
+		submitLabel: string;
+	};
 }) => {
 	const [fields, setFields] = useState<SuggestFields>(emptyFields);
 	const [photos, setPhotos] = useState<File[]>([]);
@@ -111,21 +143,21 @@ const SuggestProjectForm = ({
 
 	return (
 		<form onSubmit={onSubmit} noValidate className="rounded-[28px] bg-[#FFFDF8] px-6 py-8 sm:px-8">
-			<p className="text-xs font-medium uppercase tracking-[1px] text-council-gold">Suggestion form</p>
-			<h2 className="mt-4 text-[28px] font-medium leading-9 text-council-green sm:text-[34px] sm:leading-[40px]">Tell us about the project</h2>
-			<p className="mt-3 text-[15px] leading-[23px] text-council-subtle">Fields marked * are required.</p>
+			<p className="text-xs font-medium uppercase tracking-[1px] text-council-gold">{copy.formEyebrow}</p>
+			<h2 className="mt-4 text-[28px] font-medium leading-9 text-council-green sm:text-[34px] sm:leading-[40px]">{copy.formHeading}</h2>
+			<p className="mt-3 text-[15px] leading-[23px] text-council-subtle">{copy.formIntro}</p>
 
 			<div className="mt-6 grid gap-5 sm:grid-cols-2">
-				<Field label="Full name *" id="suggest-full-name" error={errors.fullName}>
+				<Field label={copy.nameLabel} id="suggest-full-name" error={errors.fullName}>
 					<input id="suggest-full-name" name="fullName" type="text" autoComplete="name" required placeholder="Your full name" value={fields.fullName} aria-invalid={Boolean(errors.fullName)} onChange={(event) => setField("fullName", event.target.value)} className={fieldClassName} />
 				</Field>
-				<Field label="Phone number *" id="suggest-phone" error={errors.phone}>
+				<Field label={copy.phoneLabel} id="suggest-phone" error={errors.phone}>
 					<input id="suggest-phone" name="phone" type="tel" autoComplete="tel" required placeholder="[Phone number]" value={fields.phone} aria-invalid={Boolean(errors.phone)} onChange={(event) => setField("phone", event.target.value)} className={fieldClassName} />
 				</Field>
-				<Field label="Email address (optional)" id="suggest-email" error={errors.email}>
+				<Field label={copy.emailLabel} id="suggest-email" error={errors.email}>
 					<input id="suggest-email" name="email" type="email" autoComplete="email" placeholder="you@example.com" value={fields.email} aria-invalid={Boolean(errors.email)} onChange={(event) => setField("email", event.target.value)} className={fieldClassName} />
 				</Field>
-				<Field label="Ward or community *" id="suggest-ward" error={errors.ward}>
+				<Field label={copy.wardLabel} id="suggest-ward" error={errors.ward}>
 					<Select id="suggest-ward" name="ward" value={fields.ward} placeholder="Select your ward or community" invalid={Boolean(errors.ward)} onChange={(value) => setField("ward", value)}>
 						{wards.map((ward) => (
 							<option key={ward} value={ward}>
@@ -134,7 +166,7 @@ const SuggestProjectForm = ({
 						))}
 					</Select>
 				</Field>
-				<Field label="Project category *" id="suggest-category" error={errors.category}>
+				<Field label={copy.categoryLabel} id="suggest-category" error={errors.category}>
 					<Select id="suggest-category" name="category" value={fields.category} placeholder="Select a category" invalid={Boolean(errors.category)} onChange={(value) => setField("category", value)}>
 						{categories.map((category) => (
 							<option key={category} value={category}>
@@ -143,16 +175,16 @@ const SuggestProjectForm = ({
 						))}
 					</Select>
 				</Field>
-				<Field label="Project title *" id="suggest-title" error={errors.title}>
+				<Field label={copy.titleLabel} id="suggest-title" error={errors.title}>
 					<input id="suggest-title" name="title" type="text" required placeholder="e.g. Drainage repair on [street name]" value={fields.title} aria-invalid={Boolean(errors.title)} onChange={(event) => setField("title", event.target.value)} className={fieldClassName} />
 				</Field>
 			</div>
 
-			<Field label="Location or landmark *" id="suggest-location" error={errors.location} className="mt-5">
+			<Field label={copy.locationLabel} id="suggest-location" error={errors.location} className="mt-5">
 				<input id="suggest-location" name="location" type="text" required placeholder="Street, area or nearest landmark" value={fields.location} aria-invalid={Boolean(errors.location)} onChange={(event) => setField("location", event.target.value)} className={fieldClassName} />
 			</Field>
 
-			<Field label="Project description *" id="suggest-description" error={errors.description} className="mt-5">
+			<Field label={copy.descriptionLabel} id="suggest-description" error={errors.description} className="mt-5">
 				<textarea
 					id="suggest-description"
 					name="description"
@@ -166,12 +198,12 @@ const SuggestProjectForm = ({
 				/>
 			</Field>
 
-			<Field label="Who benefits?" id="suggest-beneficiaries" className="mt-5">
+			<Field label={copy.beneficiariesLabel} id="suggest-beneficiaries" className="mt-5">
 				<input id="suggest-beneficiaries" name="beneficiaries" type="text" placeholder="e.g. residents, traders, pupils, road users; roughly how many people" value={fields.beneficiaries} onChange={(event) => setField("beneficiaries", event.target.value)} className={fieldClassName} />
 			</Field>
 
 			<div className="mt-5">
-				<p className={labelClassName}>Photos (optional)</p>
+				<p className={labelClassName}>{copy.photosLabel}</p>
 				<label
 					onDragOver={(event) => {
 						event.preventDefault();
@@ -200,7 +232,7 @@ const SuggestProjectForm = ({
 			</div>
 
 			<button type="submit" className="mt-6 inline-flex h-[54px] w-full items-center justify-center rounded-full bg-council-green px-6 text-base font-medium leading-[22px] text-council-cream transition-colors hover:bg-council-green/90 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-council-lime focus-visible:ring-offset-2">
-				Submit suggestion
+				{copy.submitLabel}
 			</button>
 		</form>
 	);

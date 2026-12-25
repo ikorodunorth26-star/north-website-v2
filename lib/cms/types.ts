@@ -35,6 +35,7 @@ export type PublicPerson = {
 	name: string;
 	title: string;
 	bio?: string;
+	highlights?: string[];
 	email?: string | null;
 	phone?: string | null;
 	ward?: string | null;

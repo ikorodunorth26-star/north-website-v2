@@ -5,21 +5,33 @@ import { landmarks as staticLandmarks, type Landmark } from "@/lib/content/landm
 
 import { LocalImage } from "../site";
 
-const AboutLandmarks = ({ landmarks = staticLandmarks }: { landmarks?: Landmark[] }) => {
+const AboutLandmarks = ({
+	landmarks = staticLandmarks,
+	copy = {
+		eyebrow: "Places & heritage",
+		title: "Landmarks & Culture",
+		description: "LASUSTECH, the Odogunyan industries, the Ikorodu–Shagamu road, and Eweye Day in Isiu.",
+		cta: "See all places",
+		empty: "No landmarks are available right now.",
+	},
+}: {
+	landmarks?: Landmark[];
+	copy?: { eyebrow: string; title: string; description: string; cta: string; empty: string };
+}) => {
 	const featuredLandmarks = landmarks.filter((landmark) => landmark.image).slice(0, 4);
 	return (
 		<section className="bg-[#F8F7F2] py-16">
 			<div className="mx-auto w-full max-w-council px-5 md:px-10 min-[1408px]:px-0">
 				<div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
 					<div className="max-w-[680px]">
-						<p className="text-[11px] font-bold uppercase tracking-[0.14em] text-council-gold">Places & heritage</p>
-						<h2 className="mt-3 text-[32px] font-bold leading-10 text-council-green sm:text-[42px] sm:leading-[48px]">Landmarks & Culture</h2>
-						<p className="mt-4 text-lg font-medium leading-[27px] text-council-subtle">LASUSTECH, the Odogunyan industries, the Ikorodu–Shagamu road, and Eweye Day in Isiu.</p>
+						<p className="text-[11px] font-bold uppercase tracking-[0.14em] text-council-gold">{copy.eyebrow}</p>
+						<h2 className="mt-3 text-[32px] font-bold leading-10 text-council-green sm:text-[42px] sm:leading-[48px]">{copy.title}</h2>
+						<p className="mt-4 text-lg font-medium leading-[27px] text-council-subtle">{copy.description}</p>
 					</div>
 					<Link
 						href="/landmarks"
 						className="inline-flex w-fit items-center gap-2 text-base font-bold text-council-green focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-council-green">
-						See all places
+						{copy.cta}
 						<ArrowUpRight className="size-4" aria-hidden="true" />
 					</Link>
 				</div>
@@ -38,7 +50,7 @@ const AboutLandmarks = ({ landmarks = staticLandmarks }: { landmarks?: Landmark[
 					))}
 				</ul>
 				) : (
-					<p className="mt-10 rounded-[20px] bg-white p-8 text-council-subtle">No landmarks are available right now.</p>
+					<p className="mt-10 rounded-[20px] bg-white p-8 text-council-subtle">{copy.empty}</p>
 				)}
 			</div>
 		</section>

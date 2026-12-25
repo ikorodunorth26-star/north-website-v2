@@ -19,6 +19,7 @@ const AboutView = async () => {
 				wards={home.wards}
 				wardCopy={home.copy.wards}
 				landmarks={landmarks.landmarks}
+				landmarksPreview={about.landmarksPreview}
 			/>
 		</>
 	);

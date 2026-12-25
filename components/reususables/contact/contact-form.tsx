@@ -37,9 +37,49 @@ const labelClassName = "text-sm font-medium leading-[21px] text-council-green";
 const ContactForm = ({
 	inbox = contactEmails.general,
 	topics = enquiryTopics,
+	copy = {
+		formEyebrow: "Message desk",
+		formHeading: "How can we help?",
+		formIntro: "Tell us briefly about your enquiry. Fields marked * are required.",
+		nameLabel: "Full name *",
+		namePlaceholder: "Your full name",
+		emailLabel: "Email address *",
+		emailPlaceholder: "you@example.com",
+		phoneLabel: "Phone number",
+		wardLabel: "Ward or community",
+		optionalPlaceholder: "Optional",
+		topicLabel: "Enquiry topic *",
+		topicPlaceholder: "Select a topic",
+		messageLabel: "Message *",
+		messagePlaceholder: "Tell us how we can help. If you're reporting a concern, include the street or landmark.",
+		privacyNote: "Please don't include passwords, bank details or sensitive personal documents.",
+		consentText: "I agree to the council using my details to respond to this enquiry. Read our",
+		privacyLink: "privacy policy",
+		submitLabel: "Send message",
+	},
 }: {
 	inbox?: string;
 	topics?: readonly string[];
+	copy?: {
+		formEyebrow: string;
+		formHeading: string;
+		formIntro: string;
+		nameLabel: string;
+		namePlaceholder: string;
+		emailLabel: string;
+		emailPlaceholder: string;
+		phoneLabel: string;
+		wardLabel: string;
+		optionalPlaceholder: string;
+		topicLabel: string;
+		topicPlaceholder: string;
+		messageLabel: string;
+		messagePlaceholder: string;
+		privacyNote: string;
+		consentText: string;
+		privacyLink: string;
+		submitLabel: string;
+	};
 }) => {
 	const [fields, setFields] = useState<ContactFields>(emptyFields);
 	const [errors, setErrors] = useState<ContactErrors>({});
@@ -82,57 +122,57 @@ const ContactForm = ({
 
 	return (
 		<form onSubmit={onSubmit} noValidate className="rounded-[20px] bg-council-card px-6 py-8 sm:px-8 sm:py-8">
-			<p className="text-xs font-medium uppercase tracking-[1px] text-council-gold">Message desk</p>
-			<h2 className="mt-4 text-[28px] font-medium leading-9 text-council-green sm:text-[34px] sm:leading-[39px]">How can we help?</h2>
-			<p className="mt-3 text-[15px] leading-[23px] text-council-subtle">Tell us briefly about your enquiry. Fields marked * are required.</p>
+			<p className="text-xs font-medium uppercase tracking-[1px] text-council-gold">{copy.formEyebrow}</p>
+			<h2 className="mt-4 text-[28px] font-medium leading-9 text-council-green sm:text-[34px] sm:leading-[39px]">{copy.formHeading}</h2>
+			<p className="mt-3 text-[15px] leading-[23px] text-council-subtle">{copy.formIntro}</p>
 
 			<div className="mt-6 grid gap-5 sm:grid-cols-2 sm:gap-x-5">
-				<Field label="Full name *" id="contact-full-name" error={errors.fullName}>
+				<Field label={copy.nameLabel} id="contact-full-name" error={errors.fullName}>
 					<input
 						id="contact-full-name"
 						name="fullName"
 						type="text"
 						autoComplete="name"
 						required
-						placeholder="Your full name"
+						placeholder={copy.namePlaceholder}
 						value={fields.fullName}
 						aria-invalid={Boolean(errors.fullName)}
 						onChange={(event) => setField("fullName", event.target.value)}
 						className={fieldClassName}
 					/>
 				</Field>
-				<Field label="Email address *" id="contact-email" error={errors.email}>
+				<Field label={copy.emailLabel} id="contact-email" error={errors.email}>
 					<input
 						id="contact-email"
 						name="email"
 						type="email"
 						autoComplete="email"
 						required
-						placeholder="you@example.com"
+						placeholder={copy.emailPlaceholder}
 						value={fields.email}
 						aria-invalid={Boolean(errors.email)}
 						onChange={(event) => setField("email", event.target.value)}
 						className={fieldClassName}
 					/>
 				</Field>
-				<Field label="Phone number" id="contact-phone" error={errors.phone}>
+				<Field label={copy.phoneLabel} id="contact-phone" error={errors.phone}>
 					<input
 						id="contact-phone"
 						name="phone"
 						type="tel"
 						autoComplete="tel"
-						placeholder="Optional"
+						placeholder={copy.optionalPlaceholder}
 						value={fields.phone}
 						onChange={(event) => setField("phone", event.target.value)}
 						className={fieldClassName}
 					/>
 				</Field>
-				<Field label="Ward or community" id="contact-ward" error={errors.ward}>
+				<Field label={copy.wardLabel} id="contact-ward" error={errors.ward}>
 					<input
 						id="contact-ward"
 						name="ward"
 						type="text"
-						placeholder="Optional"
+						placeholder={copy.optionalPlaceholder}
 						value={fields.ward}
 						onChange={(event) => setField("ward", event.target.value)}
 						className={fieldClassName}
@@ -140,7 +180,7 @@ const ContactForm = ({
 				</Field>
 			</div>
 
-			<Field label="Enquiry topic *" id="contact-topic" error={errors.topic} className="mt-5">
+			<Field label={copy.topicLabel} id="contact-topic" error={errors.topic} className="mt-5">
 				<div className="relative">
 					<select
 						id="contact-topic"
@@ -150,7 +190,7 @@ const ContactForm = ({
 						aria-invalid={Boolean(errors.topic)}
 						onChange={(event) => setField("topic", event.target.value)}
 						className={cn(fieldClassName, "appearance-none pr-12", !fields.topic && "text-[#758075]")}>
-						<option value="">Select a topic</option>
+						<option value="">{copy.topicPlaceholder}</option>
 						{topics.map((topic) => (
 							<option key={topic} value={topic} className="text-council-green">
 								{topic}
@@ -161,13 +201,13 @@ const ContactForm = ({
 				</div>
 			</Field>
 
-			<Field label="Message *" id="contact-message" error={errors.message} className="mt-5">
+			<Field label={copy.messageLabel} id="contact-message" error={errors.message} className="mt-5">
 				<textarea
 					id="contact-message"
 					name="message"
 					required
 					rows={5}
-					placeholder="Tell us how we can help. If you're reporting a concern, include the street or landmark."
+					placeholder={copy.messagePlaceholder}
 					value={fields.message}
 					aria-invalid={Boolean(errors.message)}
 					onChange={(event) => setField("message", event.target.value)}
@@ -175,7 +215,7 @@ const ContactForm = ({
 				/>
 			</Field>
 
-			<p className="mt-5 text-[13px] leading-5 text-council-subtle">Please don't include passwords, bank details or sensitive personal documents.</p>
+			<p className="mt-5 text-[13px] leading-5 text-council-subtle">{copy.privacyNote}</p>
 
 			<div className="mt-4">
 				<label className="flex items-start gap-3 text-[13px] leading-5 text-council-subtle">
@@ -187,9 +227,9 @@ const ContactForm = ({
 						className="mt-0.5 size-5 shrink-0 rounded border border-[#E2E6E0] accent-council-green"
 					/>
 					<span>
-						I agree to the council using my details to respond to this enquiry. Read our{" "}
+						{copy.consentText}{" "}
 						<Link href="/privacy-policy" className="underline underline-offset-2 hover:text-council-green">
-							privacy policy
+							{copy.privacyLink}
 						</Link>
 						.
 					</span>
@@ -200,7 +240,7 @@ const ContactForm = ({
 			<button
 				type="submit"
 				className="mt-6 inline-flex h-[54px] w-full items-center justify-center gap-2 rounded-full bg-council-green px-6 text-base font-medium leading-[22px] text-council-cream transition-colors hover:bg-council-green/90 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-council-lime focus-visible:ring-offset-2">
-				Send message
+				{copy.submitLabel}
 				<ArrowUpRight className="size-5" aria-hidden="true" />
 			</button>
 		</form>

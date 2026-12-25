@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { JsonLd } from "@/components/reususables/site";
+import { resolveSiteChrome } from "@/lib/cms/chrome";
+import { resolveListingPage } from "@/lib/cms/pages";
 import { resolveDepartments, resolveWards } from "@/lib/cms/places";
+import { projectCategories, projectsPage } from "@/lib/content/projects";
 import { listProjectSlugs, relatedProjects, resolveProject, resolveProjects } from "@/lib/cms/projects";
 import { articleJsonLd, breadcrumbJsonLd, createPageMetadata, publishedIso } from "@/lib/seo";
 import { ProjectDetailView } from "@/view";
@@ -36,7 +39,23 @@ export const generateMetadata = async ({ params }: ProjectPageProps): Promise<Me
 
 const ProjectPage = async ({ params }: ProjectPageProps) => {
 	const { slug } = await params;
-	const [project, projects, wards, departments] = await Promise.all([resolveProject(slug), resolveProjects(), resolveWards(), resolveDepartments()]);
+	const [project, projects, wards, departments, chrome, page] = await Promise.all([
+		resolveProject(slug),
+		resolveProjects(),
+		resolveWards(),
+		resolveDepartments(),
+		resolveSiteChrome(),
+		resolveListingPage("projects", {
+			...projectsPage,
+			categories: projectCategories,
+			copy: {
+				backLabel: "Back to projects",
+				relatedTitle: "Other projects",
+				cardCta: "View project",
+				facebookCta: "Follow updates on Facebook",
+			},
+		}),
+	]);
 
 	if (!project) {
 		notFound();
@@ -63,7 +82,18 @@ const ProjectPage = async ({ params }: ProjectPageProps) => {
 					}),
 				]}
 			/>
-			<ProjectDetailView project={project} relatedProjects={relatedProjects(projects, project.slug)} wards={wards} departments={departments} />
+			<ProjectDetailView
+				project={project}
+				relatedProjects={relatedProjects(projects, project.slug)}
+				wards={wards}
+				departments={departments}
+				communitiesLabel={chrome.relatedWork.communitiesLabel}
+				departmentsLabel={chrome.relatedWork.departmentsLabel}
+				backLabel={page.copy.backLabel}
+				relatedTitle={page.copy.relatedTitle}
+				cardCta={page.copy.cardCta}
+				facebookCta={page.copy.facebookCta}
+			/>
 		</>
 	);
 };

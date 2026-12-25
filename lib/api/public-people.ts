@@ -22,7 +22,16 @@ export async function fetchPublicPerson(slug: string): Promise<PublicPerson | nu
 	return fetchPublicPersonRecord(slug);
 }
 
+function publishedContact(value?: string | null) {
+	const trimmed = value?.trim();
+	if (!trimmed) return null;
+	const digits = trimmed.replace(/\D/g, "");
+	if (digits === "2348010000000" || digits === "08010000000") return null;
+	return trimmed;
+}
+
 function toPersonProfile(person: PublicPerson): PersonProfile {
+	const fallback = getStaticPersonProfile(person.slug) ?? findStaticPersonProfileByName(person.name);
 	return {
 		slug: person.slug,
 		name: person.name,
@@ -41,10 +50,11 @@ function toPersonProfile(person: PublicPerson): PersonProfile {
 					height: 500,
 					alt: person.name,
 				},
-		bio: person.bio?.trim() ?? "",
-		email: person.email,
-		phone: person.phone,
-		ward: person.ward,
+		bio: person.bio?.trim() || fallback?.bio || "",
+		email: publishedContact(person.email) || fallback?.email,
+		phone: publishedContact(person.phone) || fallback?.phone,
+		ward: person.ward || fallback?.ward,
+		highlights: person.highlights?.filter((item) => item.trim()) ?? [],
 	};
 }
 
@@ -90,6 +100,12 @@ export async function resolvePersonProfile(slug: string): Promise<PersonProfile 
 	const fromApi = await fetchPublicPerson(slug);
 	if (fromApi) {
 		const profile = toPersonProfile(fromApi);
+		const fallback = getStaticPersonProfile(slug) ?? findStaticPersonProfileByName(fromApi.name);
+		if (!profile.highlights?.length && fallback?.highlights?.length) {
+			profile.highlights = fallback.highlights;
+		}
+		if (!profile.phone && fallback?.phone) profile.phone = fallback.phone;
+		if (!profile.email && fallback?.email) profile.email = fallback.email;
 		return hasPublicProfile(profile) ? profile : null;
 	}
 

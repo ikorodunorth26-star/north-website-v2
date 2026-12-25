@@ -9,7 +9,7 @@ export default async function CouncilLayout({ children }: { children: React.Reac
 	return (
 		<>
 			<LiveRevision />
-			<Header navigation={chrome.navigation} socialLinks={chrome.socialLinks} />
+			<Header navigation={chrome.navigation} socialLinks={chrome.socialLinks} followLabel={chrome.footer.followLabel} />
 			<MaxWidthWrapper>{children}</MaxWidthWrapper>
 			<Footer
 				headline={chrome.footer.headline}
@@ -23,6 +23,13 @@ export default async function CouncilLayout({ children }: { children: React.Reac
 				phone={chrome.footer.phone}
 				address={chrome.footer.address}
 				socialLinks={chrome.socialLinks}
+				governmentLinks={chrome.footer.government}
+				exploreLinks={chrome.footer.explore}
+				governmentHeading={chrome.footer.governmentHeading}
+				wardsHeading={chrome.footer.wardsHeading}
+				exploreHeading={chrome.footer.exploreHeading}
+				contactHeading={chrome.footer.contactHeading}
+				followLabel={chrome.footer.followLabel}
 			/>
 		</>
 	);

@@ -32,6 +32,14 @@ function findByName<T extends { name: string }>(items: T[], name: string) {
 	return items.find((item) => item.name === name) ?? items.find((item) => personNamesMatch(item.name, name));
 }
 
+function publishedPhone(phone?: string | null) {
+	const value = phone?.trim();
+	if (!value) return null;
+	const digits = value.replace(/\D/g, "");
+	if (digits === "2348010000000" || digits === "08010000000") return null;
+	return value;
+}
+
 export const resolveExecutiveDirectory = cache(async () => {
 	const people = sortPeople(await fetchPublicPeopleRecords("executive"));
 	if (!people.length) {
@@ -75,7 +83,7 @@ export const resolveLegislativeMembers = cache(async () => {
 			image: portraitFor(person, fallback?.image),
 			portraitFocus: fallback?.portraitFocus,
 		};
-		const phone = person.phone || fallback?.phone;
+		const phone = publishedPhone(person.phone) || fallback?.phone;
 		if (phone) member.phone = phone;
 		return member;
 	});
@@ -93,7 +101,7 @@ export const resolveManagementOfficers = cache(async () => {
 			image: portraitFor(person, fallback?.image),
 			portraitFocus: fallback?.portraitFocus,
 		};
-		const phone = person.phone || fallback?.phone;
+		const phone = publishedPhone(person.phone) || fallback?.phone;
 		if (phone) officer.phone = phone;
 		return officer;
 	});
