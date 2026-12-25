@@ -1,27 +1,51 @@
 import { NewsCard, PhotoGallery } from "@/components/reususables";
 import { ArticleLayout, ContentPlaceLinks, SectionHeading, StoryLink } from "@/components/reususables/site";
+import { relatedNewsArticles } from "@/lib/cms/news";
+import type { CouncilDepartment } from "@/lib/content/departments";
 import type { NewsArticle } from "@/lib/content/news";
-import { getRelatedArticles } from "@/lib/content/news";
 import { getDepartmentsForNews, getWardsForNews } from "@/lib/content/relations";
+import type { WardRecord } from "@/lib/content/wards";
 
 type NewsArticleViewProps = {
 	article: NewsArticle;
+	relatedArticles: NewsArticle[];
+	wards?: WardRecord[];
+	departments?: CouncilDepartment[];
+	communitiesLabel?: string;
+	departmentsLabel?: string;
+	backLabel?: string;
+	relatedTitle?: string;
+	galleryCta?: string;
+	captionFallback?: string;
+	cardCta?: string;
 };
 
-const NewsArticleView = ({ article }: NewsArticleViewProps) => {
-	const relatedArticles = getRelatedArticles(article.slug);
-	const linkedWards = getWardsForNews(article);
-	const linkedDepartments = getDepartmentsForNews(article);
+const NewsArticleView = ({
+	article,
+	relatedArticles,
+	wards,
+	departments,
+	communitiesLabel,
+	departmentsLabel,
+	backLabel = "Back to News",
+	relatedTitle = "Related news",
+	galleryCta = "Open full gallery album",
+	captionFallback = "[Image caption: describe photo and credit]",
+	cardCta = "Read full story",
+}: NewsArticleViewProps) => {
+	const linkedWards = getWardsForNews(article, { wards, departments });
+	const linkedDepartments = getDepartmentsForNews(article, { wards, departments });
 	const galleryHref = article.gallery?.length ? `/gallery/${article.slug}` : null;
+	const related = relatedArticles.length ? relatedArticles : relatedNewsArticles([article, ...relatedArticles], article.slug);
 
 	return (
 		<>
 			<ArticleLayout
 				backHref="/news"
-				backLabel="Back to News"
+				backLabel={backLabel}
 				title={article.title}
 				image={article.image}
-				caption={article.caption ?? "[Image caption: describe photo and credit]"}
+				caption={article.caption ?? captionFallback}
 				meta={
 					<>
 						<time dateTime={article.date}>{article.date}</time>
@@ -44,18 +68,18 @@ const NewsArticleView = ({ article }: NewsArticleViewProps) => {
 				{article.gallery ? <PhotoGallery photos={article.gallery} /> : null}
 				{galleryHref ? (
 					<StoryLink href={galleryHref} className="mt-8">
-						Open full gallery album
+						{galleryCta}
 					</StoryLink>
 				) : null}
-				<ContentPlaceLinks wards={linkedWards} departments={linkedDepartments} />
+				<ContentPlaceLinks wards={linkedWards} departments={linkedDepartments} communitiesLabel={communitiesLabel} departmentsLabel={departmentsLabel} />
 			</ArticleLayout>
 
 			<section className="bg-council-image py-16 lg:py-24">
 				<div className="mx-auto w-full max-w-council px-5 md:px-10 min-[1408px]:px-0">
-					<SectionHeading title="Related news" />
+					<SectionHeading title={relatedTitle} />
 					<div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-						{relatedArticles.map((relatedArticle) => (
-							<NewsCard key={relatedArticle.slug} article={relatedArticle} />
+						{related.map((relatedArticle) => (
+							<NewsCard key={relatedArticle.slug} article={relatedArticle} cta={cardCta} />
 						))}
 					</div>
 				</div>

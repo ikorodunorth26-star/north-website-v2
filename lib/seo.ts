@@ -153,66 +153,72 @@ export const articleJsonLd = ({
 	};
 };
 
-export const siteJsonLd = () => ({
-	"@context": "https://schema.org",
-	"@graph": [
-		{
-			"@type": "GovernmentOrganization",
-			"@id": organizationId,
-			name: siteLegalName,
-			alternateName: siteName,
-			url: siteUrl,
-			logo: {
-				"@type": "ImageObject",
-				url: absoluteUrl(siteLogo),
-			},
-			image: absoluteUrl(siteLogo),
-			email: "info@ikorodunorthlcda.lg.gov.ng",
-			telephone: "+2348165442373",
-			address: {
-				"@type": "PostalAddress",
-				streetAddress: "Ikorodu–Shagamu Road, Isiu",
-				addressLocality: "Ikorodu",
-				addressRegion: "Lagos",
-				postalCode: "104101",
-				addressCountry: "NG",
-			},
-			areaServed: {
-				"@type": "AdministrativeArea",
-				name: "Ikorodu North",
-				containedInPlace: {
-					"@type": "State",
-					name: "Lagos State",
+export const siteJsonLd = (seo?: { siteName?: string; siteLegalName?: string; siteDescription?: string }) => {
+	const name = seo?.siteName || siteName;
+	const legalName = seo?.siteLegalName || siteLegalName;
+	const description = seo?.siteDescription || siteDescription;
+
+	return {
+		"@context": "https://schema.org",
+		"@graph": [
+			{
+				"@type": "GovernmentOrganization",
+				"@id": organizationId,
+				name: legalName,
+				alternateName: name,
+				url: siteUrl,
+				logo: {
+					"@type": "ImageObject",
+					url: absoluteUrl(siteLogo),
 				},
+				image: absoluteUrl(siteLogo),
+				email: "info@ikorodunorthlcda.lg.gov.ng",
+				telephone: "+2348165442373",
+				address: {
+					"@type": "PostalAddress",
+					streetAddress: "Ikorodu–Shagamu Road, Isiu",
+					addressLocality: "Ikorodu",
+					addressRegion: "Lagos",
+					postalCode: "104101",
+					addressCountry: "NG",
+				},
+				areaServed: {
+					"@type": "AdministrativeArea",
+					name: "Ikorodu North",
+					containedInPlace: {
+						"@type": "State",
+						name: "Lagos State",
+					},
+				},
+				contactPoint: [
+					{
+						"@type": "ContactPoint",
+						telephone: "+2348165442373",
+						email: "info@ikorodunorthlcda.lg.gov.ng",
+						contactType: "customer service",
+						areaServed: "NG",
+						availableLanguage: ["English"],
+					},
+					{
+						"@type": "ContactPoint",
+						telephone: "+2348110479658",
+						email: "admin@ikorodunorthlcda.lg.gov.ng",
+						contactType: "customer service",
+						areaServed: "NG",
+						availableLanguage: ["English"],
+					},
+				],
+				sameAs: councilSocialUrls,
 			},
-			contactPoint: [
-				{
-					"@type": "ContactPoint",
-					telephone: "+2348165442373",
-					email: "info@ikorodunorthlcda.lg.gov.ng",
-					contactType: "customer service",
-					areaServed: "NG",
-					availableLanguage: ["English"],
-				},
-				{
-					"@type": "ContactPoint",
-					telephone: "+2348110479658",
-					email: "admin@ikorodunorthlcda.lg.gov.ng",
-					contactType: "customer service",
-					areaServed: "NG",
-					availableLanguage: ["English"],
-				},
-			],
-			sameAs: councilSocialUrls,
-		},
-		{
-			"@type": "WebSite",
-			"@id": websiteId,
-			url: siteUrl,
-			name: siteName,
-			description: siteDescription,
-			inLanguage: "en-NG",
-			publisher: { "@id": organizationId },
-		},
-	],
-});
+			{
+				"@type": "WebSite",
+				"@id": websiteId,
+				url: siteUrl,
+				name,
+				description,
+				inLanguage: "en-NG",
+				publisher: { "@id": organizationId },
+			},
+		],
+	};
+};

@@ -4,8 +4,20 @@ import { LocalImage, StoryLink, TypewriterText } from "@/components/reususables/
 
 const CHAIRMAN_PROFILE_HREF = "/government/people/mayor-ameen-olawale-ibrahim-apanisile";
 
-const HomeChairmanSection = () => {
-	const { chairman } = homeContent;
+type HomeChairmanSectionProps = {
+	chairman?: {
+		eyebrow: string;
+		title: string;
+		paragraphs: readonly string[] | string[];
+		cta: string;
+		name?: string;
+		role?: string;
+	};
+};
+
+const HomeChairmanSection = ({ chairman = homeContent.chairman }: HomeChairmanSectionProps) => {
+	const name = chairman.name || homeContent.chairman.name;
+	const role = chairman.role || homeContent.chairman.role;
 
 	return (
 		<section className="bg-[#f8f7f2] py-16 lg:py-24" aria-labelledby="home-chairman-heading">
@@ -30,10 +42,8 @@ const HomeChairmanSection = () => {
 							/>
 						</div>
 					</div>
-					<p className="mt-6 text-[26px] font-bold leading-8 tracking-[-0.4px] text-council-green sm:text-[28px] md:text-[34px] md:leading-10 md:tracking-[-0.5px]">Mayor Ameen Apanisile</p>
-					<p className="mt-1 text-base leading-6 text-council-green md:text-lg md:leading-7">
-						Executive Chairman of <span className="font-bold">Ikorodu North LCDA</span>
-					</p>
+					<p className="mt-6 text-[26px] font-bold leading-8 tracking-[-0.4px] text-council-green sm:text-[28px] md:text-[34px] md:leading-10 md:tracking-[-0.5px]">{name}</p>
+					<p className="mt-1 text-base leading-6 text-council-green md:text-lg md:leading-7">{role}</p>
 				</div>
 
 				<div className="flex h-full flex-col justify-center rounded-[40px] bg-white p-7 shadow-soft sm:p-10 lg:p-16">

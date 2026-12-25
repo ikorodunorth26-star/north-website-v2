@@ -147,55 +147,80 @@ export const resolveNewsLinks = (article: NewsArticle): Required<ContentLinks> =
 	};
 };
 
-export const getProjectsForWard = (wardSlug: WardSlug, limit = 6) =>
-	projects.filter((project) => resolveProjectLinks(project).wards.includes(wardSlug)).slice(0, limit);
+type RelationCollections = {
+	projects?: CouncilProject[];
+	articles?: NewsArticle[];
+	departments?: NonNullable<ReturnType<typeof getDepartment>>[];
+	wards?: WardRecord[];
+};
 
-export const getNewsForWard = (wardSlug: WardSlug, limit = 6) =>
-	allNewsArticles.filter((article) => resolveNewsLinks(article).wards.includes(wardSlug)).slice(0, limit);
+const projectPool = (collections?: RelationCollections) => collections?.projects ?? projects;
+const newsPool = (collections?: RelationCollections) => collections?.articles ?? allNewsArticles;
+const departmentPool = (collections?: RelationCollections) => collections?.departments;
+const wardPool = (collections?: RelationCollections) => collections?.wards;
 
-export const getDepartmentsForWard = (wardSlug: WardSlug, limit = 4) => {
+const findDepartment = (slug: string, collections?: RelationCollections) =>
+	departmentPool(collections)?.find((department) => department.slug === slug) ?? getDepartment(slug);
+
+const findWard = (slug: string, collections?: RelationCollections) => wardPool(collections)?.find((ward) => ward.slug === slug) ?? getWard(slug);
+
+export const getProjectsForWard = (wardSlug: WardSlug, limit = 6, collections?: RelationCollections) =>
+	projectPool(collections)
+		.filter((project) => resolveProjectLinks(project).wards.includes(wardSlug))
+		.slice(0, limit);
+
+export const getNewsForWard = (wardSlug: WardSlug, limit = 6, collections?: RelationCollections) =>
+	newsPool(collections)
+		.filter((article) => resolveNewsLinks(article).wards.includes(wardSlug))
+		.slice(0, limit);
+
+export const getDepartmentsForWard = (wardSlug: WardSlug, limit = 4, collections?: RelationCollections) => {
 	const counts = new Map<string, number>();
-	for (const project of getProjectsForWard(wardSlug, 50)) {
+	for (const project of getProjectsForWard(wardSlug, 50, collections)) {
 		for (const slug of resolveProjectLinks(project).departments) {
 			counts.set(slug, (counts.get(slug) ?? 0) + 2);
 		}
 	}
-	for (const article of getNewsForWard(wardSlug, 50)) {
+	for (const article of getNewsForWard(wardSlug, 50, collections)) {
 		for (const slug of resolveNewsLinks(article).departments) {
 			counts.set(slug, (counts.get(slug) ?? 0) + 1);
 		}
 	}
 	return [...counts.entries()]
 		.sort((a, b) => b[1] - a[1])
-		.map(([slug]) => getDepartment(slug))
+		.map(([slug]) => findDepartment(slug, collections))
 		.filter((department): department is NonNullable<typeof department> => Boolean(department))
 		.slice(0, limit);
 };
 
-export const getProjectsForDepartment = (departmentSlug: string, limit = 6) =>
-	projects.filter((project) => resolveProjectLinks(project).departments.includes(departmentSlug)).slice(0, limit);
+export const getProjectsForDepartment = (departmentSlug: string, limit = 6, collections?: RelationCollections) =>
+	projectPool(collections)
+		.filter((project) => resolveProjectLinks(project).departments.includes(departmentSlug))
+		.slice(0, limit);
 
-export const getNewsForDepartment = (departmentSlug: string, limit = 6) =>
-	allNewsArticles.filter((article) => resolveNewsLinks(article).departments.includes(departmentSlug)).slice(0, limit);
+export const getNewsForDepartment = (departmentSlug: string, limit = 6, collections?: RelationCollections) =>
+	newsPool(collections)
+		.filter((article) => resolveNewsLinks(article).departments.includes(departmentSlug))
+		.slice(0, limit);
 
-export const getWardsForProject = (project: CouncilProject) =>
+export const getWardsForProject = (project: CouncilProject, collections?: RelationCollections) =>
 	resolveProjectLinks(project)
-		.wards.map((slug) => getWard(slug))
+		.wards.map((slug) => findWard(slug, collections))
 		.filter((ward): ward is WardRecord => Boolean(ward));
 
-export const getDepartmentsForProject = (project: CouncilProject) =>
+export const getDepartmentsForProject = (project: CouncilProject, collections?: RelationCollections) =>
 	resolveProjectLinks(project)
-		.departments.map((slug) => getDepartment(slug))
+		.departments.map((slug) => findDepartment(slug, collections))
 		.filter((department): department is NonNullable<typeof department> => Boolean(department));
 
-export const getWardsForNews = (article: NewsArticle) =>
+export const getWardsForNews = (article: NewsArticle, collections?: RelationCollections) =>
 	resolveNewsLinks(article)
-		.wards.map((slug) => getWard(slug))
+		.wards.map((slug) => findWard(slug, collections))
 		.filter((ward): ward is WardRecord => Boolean(ward));
 
-export const getDepartmentsForNews = (article: NewsArticle) =>
+export const getDepartmentsForNews = (article: NewsArticle, collections?: RelationCollections) =>
 	resolveNewsLinks(article)
-		.departments.map((slug) => getDepartment(slug))
+		.departments.map((slug) => findDepartment(slug, collections))
 		.filter((department): department is NonNullable<typeof department> => Boolean(department));
 
 export const getProjectHref = (slug: string) => `/projects/${slug}`;

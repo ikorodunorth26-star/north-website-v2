@@ -7,16 +7,23 @@ import { wardDisplayName, type WardRecord } from "@/lib/content/wards";
 type ContentPlaceLinksProps = {
 	wards: WardRecord[];
 	departments: CouncilDepartment[];
+	communitiesLabel?: string;
+	departmentsLabel?: string;
 };
 
-const ContentPlaceLinks = ({ wards, departments }: ContentPlaceLinksProps) => {
+const ContentPlaceLinks = ({
+	wards,
+	departments,
+	communitiesLabel = relatedWorkLabels.communitiesLabel,
+	departmentsLabel = relatedWorkLabels.departmentsLabel,
+}: ContentPlaceLinksProps) => {
 	if (!wards.length && !departments.length) return null;
 
 	return (
 		<div className="mt-10 space-y-5 border-t border-council-green/10 pt-8">
 			{wards.length ? (
 				<div>
-					<p className="text-xs font-medium uppercase tracking-[0.08em] text-council-gold">{relatedWorkLabels.communitiesLabel}</p>
+					<p className="text-xs font-medium uppercase tracking-[0.08em] text-council-gold">{communitiesLabel}</p>
 					<ul className="mt-3 flex flex-wrap gap-2">
 						{wards.map((ward) => (
 							<li key={ward.slug}>
@@ -32,7 +39,7 @@ const ContentPlaceLinks = ({ wards, departments }: ContentPlaceLinksProps) => {
 			) : null}
 			{departments.length ? (
 				<div>
-					<p className="text-xs font-medium uppercase tracking-[0.08em] text-council-gold">{relatedWorkLabels.departmentsLabel}</p>
+					<p className="text-xs font-medium uppercase tracking-[0.08em] text-council-gold">{departmentsLabel}</p>
 					<ul className="mt-3 flex flex-wrap gap-2">
 						{departments.map((department) => (
 							<li key={department.slug}>

@@ -63,6 +63,7 @@ export type CouncilDepartment = {
 	health?: boolean;
 	paragraphs: string[];
 	responsibilities: string[];
+	detailHeading?: string;
 	head: DepartmentHead;
 };
 
@@ -125,14 +126,17 @@ export const departmentDetailCopy = {
 	deskLabel: "Department desk",
 	headLabel: "Head of Department",
 	hodProfileHeading: "Head of Department",
+	hodMeetHeading: "Meet the Head of Department",
 	hodPhoneLabel: "Contact number",
 	hodViewProfile: "View full profile",
 	phoneLabel: "Phone",
 	emailLabel: "Email",
+	newsEyebrow: "From this desk",
 	newsHeading: "Recent news",
 	newsEmpty: "News linked to this desk will appear here as it is published.",
 	newsCta: "Read story",
 	viewAllNews: "All news",
+	projectsEyebrow: "On record",
 	relatedTitle: "Other departments",
 	profileLabel: "View profile",
 };

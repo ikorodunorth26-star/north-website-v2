@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { JsonLd } from "@/components/reususables/site";
-import { getProject, projects } from "@/lib/content/projects";
+import { resolveSiteChrome } from "@/lib/cms/chrome";
+import { resolveListingPage } from "@/lib/cms/pages";
+import { resolveDepartments, resolveWards } from "@/lib/cms/places";
+import { projectCategories, projectsPage } from "@/lib/content/projects";
+import { listProjectSlugs, relatedProjects, resolveProject, resolveProjects } from "@/lib/cms/projects";
 import { articleJsonLd, breadcrumbJsonLd, createPageMetadata, publishedIso } from "@/lib/seo";
 import { ProjectDetailView } from "@/view";
 
@@ -10,13 +14,14 @@ type ProjectPageProps = {
 	params: Promise<{ slug: string }>;
 };
 
-export const generateStaticParams = () => {
-	return projects.map((project) => ({ slug: project.slug }));
+export const generateStaticParams = async () => {
+	const slugs = await listProjectSlugs();
+	return slugs.map((slug) => ({ slug }));
 };
 
 export const generateMetadata = async ({ params }: ProjectPageProps): Promise<Metadata> => {
 	const { slug } = await params;
-	const project = getProject(slug);
+	const project = await resolveProject(slug);
 
 	if (!project) {
 		return { title: "Project", robots: { index: false, follow: false } };
@@ -34,7 +39,23 @@ export const generateMetadata = async ({ params }: ProjectPageProps): Promise<Me
 
 const ProjectPage = async ({ params }: ProjectPageProps) => {
 	const { slug } = await params;
-	const project = getProject(slug);
+	const [project, projects, wards, departments, chrome, page] = await Promise.all([
+		resolveProject(slug),
+		resolveProjects(),
+		resolveWards(),
+		resolveDepartments(),
+		resolveSiteChrome(),
+		resolveListingPage("projects", {
+			...projectsPage,
+			categories: projectCategories,
+			copy: {
+				backLabel: "Back to projects",
+				relatedTitle: "Other projects",
+				cardCta: "View project",
+				facebookCta: "Follow updates on Facebook",
+			},
+		}),
+	]);
 
 	if (!project) {
 		notFound();
@@ -61,7 +82,18 @@ const ProjectPage = async ({ params }: ProjectPageProps) => {
 					}),
 				]}
 			/>
-			<ProjectDetailView project={project} />
+			<ProjectDetailView
+				project={project}
+				relatedProjects={relatedProjects(projects, project.slug)}
+				wards={wards}
+				departments={departments}
+				communitiesLabel={chrome.relatedWork.communitiesLabel}
+				departmentsLabel={chrome.relatedWork.departmentsLabel}
+				backLabel={page.copy.backLabel}
+				relatedTitle={page.copy.relatedTitle}
+				cardCta={page.copy.cardCta}
+				facebookCta={page.copy.facebookCta}
+			/>
 		</>
 	);
 };

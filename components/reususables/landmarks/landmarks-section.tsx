@@ -4,11 +4,27 @@ import { useMemo, useState } from "react";
 
 import { CategoryFilter } from "@/components/reususables/news";
 import { LocalImage } from "@/components/reususables/site";
-import { cultureNotes, landmarkGroups, landmarks, type LandmarkGroup } from "@/lib/content/landmarks";
+import { cultureNotes as staticCultureNotes, landmarkGroups, landmarks as staticLandmarks, type Landmark, type LandmarkGroup } from "@/lib/content/landmarks";
 
-const LandmarksSection = () => {
+const LandmarksSection = ({
+	landmarks = staticLandmarks,
+	cultureNotes = staticCultureNotes,
+	groups = landmarkGroups,
+	listEyebrow = "Landmarks",
+	listTitle = "Places residents know by name.",
+	cultureEyebrow = "Culture",
+	cultureTitle = "Customs still kept in the wards.",
+}: {
+	landmarks?: Landmark[];
+	cultureNotes?: typeof staticCultureNotes;
+	groups?: ReadonlyArray<{ label: string; value: string }>;
+	listEyebrow?: string;
+	listTitle?: string;
+	cultureEyebrow?: string;
+	cultureTitle?: string;
+}) => {
 	const [activeGroup, setActiveGroup] = useState<LandmarkGroup | "all">("all");
-	const visibleLandmarks = useMemo(() => landmarks.filter((landmark) => activeGroup === "all" || landmark.group === activeGroup), [activeGroup]);
+	const visibleLandmarks = useMemo(() => landmarks.filter((landmark) => activeGroup === "all" || landmark.group === activeGroup), [activeGroup, landmarks]);
 
 	return (
 		<>
@@ -16,11 +32,12 @@ const LandmarksSection = () => {
 				<div className="mx-auto w-full max-w-council px-5 md:px-10 min-[1408px]:px-0">
 					<div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
 						<div className="max-w-[720px]">
-							<p className="text-[11px] font-bold uppercase tracking-[0.14em] text-council-gold">Landmarks</p>
-							<h2 className="mt-3 text-[32px] font-bold leading-10 text-council-green sm:text-[42px] sm:leading-[48px]">Places residents know by name.</h2>
+							<p className="text-[11px] font-bold uppercase tracking-[0.14em] text-council-gold">{listEyebrow}</p>
+							<h2 className="mt-3 text-[32px] font-bold leading-10 text-council-green sm:text-[42px] sm:leading-[48px]">{listTitle}</h2>
 						</div>
-						<CategoryFilter categories={landmarkGroups} activeCategory={activeGroup} onCategoryChange={(value) => setActiveGroup(value as LandmarkGroup | "all")} label="Filter landmarks" />
+						<CategoryFilter categories={groups} activeCategory={activeGroup} onCategoryChange={(value) => setActiveGroup(value as LandmarkGroup | "all")} label="Filter landmarks" />
 					</div>
+					{visibleLandmarks.length ? (
 					<ul className="mt-10 grid gap-5 md:grid-cols-2">
 						{visibleLandmarks.map((landmark) => (
 							<li key={landmark.title} className="md:[&:last-child:nth-child(odd)]:col-span-2">
@@ -52,13 +69,19 @@ const LandmarksSection = () => {
 							</li>
 						))}
 					</ul>
+					) : (
+						<p className="mt-10 rounded-[20px] bg-white p-8 text-council-subtle">
+							{landmarks.length ? "No landmarks match this filter. Try another category." : "No landmarks are available right now."}
+						</p>
+					)}
 				</div>
 			</section>
 
 			<section className="bg-[#E8EDDE] py-16 lg:py-24">
 				<div className="mx-auto w-full max-w-council px-5 md:px-10 min-[1408px]:px-0">
-					<p className="text-[11px] font-bold uppercase tracking-[0.14em] text-council-gold">Culture</p>
-					<h2 className="mt-3 max-w-[720px] text-[32px] font-bold leading-10 text-council-green sm:text-[42px] sm:leading-[48px]">Customs still kept in the wards.</h2>
+					<p className="text-[11px] font-bold uppercase tracking-[0.14em] text-council-gold">{cultureEyebrow}</p>
+					<h2 className="mt-3 max-w-[720px] text-[32px] font-bold leading-10 text-council-green sm:text-[42px] sm:leading-[48px]">{cultureTitle}</h2>
+					{cultureNotes.length ? (
 					<div className="mt-10 grid gap-5 lg:grid-cols-2">
 						{cultureNotes.map((note) => (
 							<article key={note.title} className="rounded-[24px] bg-white p-6 sm:p-8">
@@ -72,6 +95,9 @@ const LandmarksSection = () => {
 							</article>
 						))}
 					</div>
+					) : (
+						<p className="mt-10 rounded-[20px] bg-white p-8 text-council-subtle">No culture notes are available right now.</p>
+					)}
 				</div>
 			</section>
 		</>

@@ -315,6 +315,8 @@ export const homeContent = {
 			"There is more to do, and it cannot be done alone. We will keep listening to our communities and working with you to build a stronger, more prosperous Ikorodu North.",
 		],
 		cta: "Read full profile",
+		name: "Mayor Ameen Apanisile",
+		role: "Executive Chairman of Ikorodu North LCDA",
 	},
 	wards: {
 		eyebrow: "Communities of Ikorodu North",

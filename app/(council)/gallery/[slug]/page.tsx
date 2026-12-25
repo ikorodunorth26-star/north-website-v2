@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { JsonLd } from "@/components/reususables/site";
-import { galleryAlbums, getAlbum } from "@/lib/content/gallery";
+import { listGallerySlugs, resolveGalleryAlbum } from "@/lib/cms/gallery";
 import { breadcrumbJsonLd, createPageMetadata } from "@/lib/seo";
 import { GalleryAlbumView } from "@/view";
 
@@ -10,13 +10,14 @@ type GalleryAlbumPageProps = {
 	params: Promise<{ slug: string }>;
 };
 
-export const generateStaticParams = () => {
-	return galleryAlbums.map((album) => ({ slug: album.slug }));
+export const generateStaticParams = async () => {
+	const slugs = await listGallerySlugs();
+	return slugs.map((slug) => ({ slug }));
 };
 
 export const generateMetadata = async ({ params }: GalleryAlbumPageProps): Promise<Metadata> => {
 	const { slug } = await params;
-	const album = getAlbum(slug);
+	const album = await resolveGalleryAlbum(slug);
 
 	if (!album) {
 		return { title: "Gallery album", robots: { index: false, follow: false } };
@@ -32,7 +33,7 @@ export const generateMetadata = async ({ params }: GalleryAlbumPageProps): Promi
 
 const GalleryAlbumPage = async ({ params }: GalleryAlbumPageProps) => {
 	const { slug } = await params;
-	const album = getAlbum(slug);
+	const album = await resolveGalleryAlbum(slug);
 
 	if (!album) {
 		notFound();

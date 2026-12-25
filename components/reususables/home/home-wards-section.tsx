@@ -27,29 +27,45 @@ const WardRow = ({ ward, selected = false, linked = false }: { ward: HomeWard; s
 	);
 };
 
-const HomeWardsSection = ({ id = "home-wards-heading" }: { id?: string }) => {
-	const { wards } = homeContent;
+const HomeWardsSection = ({
+	id = "home-wards-heading",
+	copy = homeContent.wards,
+	wards = homeWards,
+}: {
+	id?: string;
+	copy?: { eyebrow: string; title: string; description: string };
+	wards?: HomeWard[];
+}) => {
 	const [activeIndex, setActiveIndex] = useState(0);
-	const activeWard = homeWards[activeIndex] ?? homeWards[0];
-	if (!activeWard) return null;
+	const activeWard = wards[activeIndex] ?? wards[0];
+	if (!activeWard) {
+		return (
+			<section className="bg-[#f8f5ed] py-16 lg:py-24" aria-labelledby={id}>
+				<div className="mx-auto w-full max-w-council px-5 md:px-10 min-[1408px]:px-0">
+					<HomeSectionHeading id={id} eyebrow={copy.eyebrow} title={copy.title} description={copy.description} titleClassName="font-bold" columnClassName="max-w-none flex-1" descriptionClassName="max-w-none whitespace-pre-line" />
+					<p className="mt-10 rounded-[20px] bg-white p-8 text-council-subtle">No wards are available right now.</p>
+				</div>
+			</section>
+		);
+	}
 
 	const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
 		if (event.key !== "ArrowDown" && event.key !== "ArrowUp" && event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
 		event.preventDefault();
 		const direction = event.key === "ArrowDown" || event.key === "ArrowRight" ? 1 : -1;
-		const nextIndex = (activeIndex + direction + homeWards.length) % homeWards.length;
+		const nextIndex = (activeIndex + direction + wards.length) % wards.length;
 		setActiveIndex(nextIndex);
-		document.getElementById(`ward-tab-${homeWards[nextIndex]?.name}`)?.focus();
+		document.getElementById(`ward-tab-${wards[nextIndex]?.name}`)?.focus();
 	};
 
 	return (
 		<section className="bg-[#f8f5ed] py-16 lg:py-24" aria-labelledby={id}>
 			<div className="mx-auto w-full max-w-council px-5 md:px-10 min-[1408px]:px-0">
-				<HomeSectionHeading id={id} eyebrow={wards.eyebrow} title={wards.title} description={wards.description} titleClassName="font-bold" columnClassName="max-w-none flex-1" descriptionClassName="max-w-none whitespace-pre-line" />
+				<HomeSectionHeading id={id} eyebrow={copy.eyebrow} title={copy.title} description={copy.description} titleClassName="font-bold" columnClassName="max-w-none flex-1" descriptionClassName="max-w-none whitespace-pre-line" />
 
 				<div className="mt-10 grid items-stretch gap-4 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-5">
 					<ul className="flex flex-col gap-3 lg:hidden">
-						{homeWards.map((ward) => (
+						{wards.map((ward) => (
 							<li key={ward.name}>
 								<Link
 									href={ward.href}
@@ -60,7 +76,7 @@ const HomeWardsSection = ({ id = "home-wards-heading" }: { id?: string }) => {
 						))}
 					</ul>
 					<div role="tablist" aria-label="Wards of Ikorodu North" className="hidden h-full gap-3 lg:flex lg:flex-col lg:justify-between" onKeyDown={onKeyDown}>
-						{homeWards.map((ward, index) => {
+						{wards.map((ward, index) => {
 							const selected = index === activeIndex;
 							return (
 								<Link

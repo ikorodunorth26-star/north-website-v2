@@ -41,7 +41,7 @@ export function personHref(slug: string) {
 
 /** Build a `tel:` href from a displayed Nigerian phone string (supports dual numbers). */
 export function personPhoneHref(phone: string) {
-	const primary = phone.split("/")[0]?.trim() ?? phone;
+	const primary = phone.split("/")[0]?.replace(/\([^)]*\)/g, " ").trim() ?? phone;
 	const digits = primary.replace(/\D/g, "");
 	if (digits.length === 11 && digits.startsWith("0")) return `tel:+234${digits.slice(1)}`;
 	if (digits.startsWith("234") && digits.length >= 13) return `tel:+${digits}`;

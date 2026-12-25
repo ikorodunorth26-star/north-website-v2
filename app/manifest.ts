@@ -1,12 +1,14 @@
 import type { MetadataRoute } from "next";
 
-import { siteDescription, siteLegalName, siteLogo, siteName } from "@/lib/seo";
+import { resolveSiteChrome } from "@/lib/cms/chrome";
+import { siteLogo } from "@/lib/seo";
 
-export default function manifest(): MetadataRoute.Manifest {
+export default async function manifest(): Promise<MetadataRoute.Manifest> {
+	const chrome = await resolveSiteChrome();
 	return {
-		name: siteLegalName,
-		short_name: siteName,
-		description: siteDescription,
+		name: chrome.seo.siteLegalName,
+		short_name: chrome.seo.siteName,
+		description: chrome.seo.siteDescription,
 		start_url: "/",
 		scope: "/",
 		display: "standalone",

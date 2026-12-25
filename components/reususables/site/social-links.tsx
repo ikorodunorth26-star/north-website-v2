@@ -8,6 +8,7 @@ type SocialLinksProps = {
 	className?: string;
 	tone?: "nav" | "footer";
 	showHandles?: boolean;
+	links?: CouncilSocialLink[];
 };
 
 type SocialIcon = ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
@@ -20,12 +21,12 @@ const socialIcons: Record<CouncilSocialLink["id"], SocialIcon> = {
 	tiktok: FaTiktok,
 };
 
-const SocialLinks = ({ className, tone = "footer", showHandles = false }: SocialLinksProps) => {
-	if (councilSocialLinks.length === 0) return null;
+const SocialLinks = ({ className, tone = "footer", showHandles = false, links = councilSocialLinks }: SocialLinksProps) => {
+	if (links.length === 0) return null;
 
 	return (
 		<ul className={cn("flex flex-wrap items-center gap-3", className)} aria-label="Social media">
-			{councilSocialLinks.map((link) => {
+			{links.map((link) => {
 				const Icon = socialIcons[link.id];
 
 				return (

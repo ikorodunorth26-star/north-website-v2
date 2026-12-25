@@ -1,12 +1,29 @@
 import { GallerySection } from "@/components/reususables/gallery";
 import { PageIntro } from "@/components/reususables/site";
-import { galleryAlbums, galleryPage } from "@/lib/content/gallery";
+import { resolveGalleryAlbums } from "@/lib/cms/gallery";
+import { resolveListingPage } from "@/lib/cms/pages";
+import { galleryCategories, galleryPage } from "@/lib/content/gallery";
 
-const GalleryView = () => {
+const GalleryView = async () => {
+	const [albums, page] = await Promise.all([
+		resolveGalleryAlbums(),
+		resolveListingPage("gallery", {
+			...galleryPage,
+			categories: galleryCategories,
+			copy: {
+				heading: "Event albums",
+				eyebrow: "COUNCIL, PROJECTS & COMMUNITY",
+				filterLabel: "Filter gallery albums by category",
+				filterEmpty: "No albums match this filter. Try another category.",
+				empty: "No gallery albums are available right now.",
+			},
+		}),
+	]);
+
 	return (
 		<>
-			<PageIntro label={galleryPage.label} title={galleryPage.title} description={galleryPage.description} />
-			<GallerySection albums={galleryAlbums} />
+			<PageIntro label={page.label} title={page.title} description={page.description} />
+			<GallerySection albums={albums} categories={page.categories} heading={page.copy.heading} eyebrow={page.copy.eyebrow} filterLabel={page.copy.filterLabel} filterEmpty={page.copy.filterEmpty} emptyMessage={page.copy.empty} />
 		</>
 	);
 };

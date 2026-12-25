@@ -2,8 +2,11 @@ import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, Check } from "lucide-react";
 
 import { LocalImage, RelatedWorkSection } from "@/components/reususables/site";
+import type { CouncilDepartment } from "@/lib/content/departments";
+import type { NewsArticle } from "@/lib/content/news";
+import type { CouncilProject } from "@/lib/content/projects";
 import { getDepartmentsForWard, getNewsForWard, getProjectsForWard, type WardSlug } from "@/lib/content/relations";
-import { getWard, wardConcernTitle, wardDisplayName, wardLabels, wards, type WardProjectStatus, type WardRecord } from "@/lib/content/wards";
+import { getWard, wardConcernTitle, wardDisplayName, wardLabels, wards as staticWards, type WardProjectStatus, type WardRecord } from "@/lib/content/wards";
 import { cn } from "@/lib/utils";
 
 const statusClassName: Record<WardProjectStatus, string> = {
@@ -12,16 +15,52 @@ const statusClassName: Record<WardProjectStatus, string> = {
 	Planned: "bg-[#ece8db] text-council-green",
 };
 
-const WardHero = ({ ward }: { ward: WardRecord }) => {
+type WardCopy = {
+	back: string;
+	pill: string;
+	overviewEyebrow: string;
+	facilitiesTitle: string;
+	projectsTitle: string;
+	projectsDescription: string;
+	projectsCta: string;
+	projectCta: string;
+	newsEyebrow: string;
+	newsEmptyTitle: string;
+	newsEmptyDescription: string;
+	newsCta: string;
+	storyCta: string;
+	concernDescription: string;
+	concernCta: string;
+};
+
+const defaultWardCopy: WardCopy = {
+	back: wardLabels.back,
+	pill: wardLabels.pill,
+	overviewEyebrow: wardLabels.overviewEyebrow,
+	facilitiesTitle: wardLabels.facilitiesTitle,
+	projectsTitle: wardLabels.projectsTitle,
+	projectsDescription: wardLabels.projectsDescription,
+	projectsCta: wardLabels.projectsCta,
+	projectCta: wardLabels.projectCta,
+	newsEyebrow: wardLabels.newsEyebrow,
+	newsEmptyTitle: wardLabels.newsEmptyTitle,
+	newsEmptyDescription: wardLabels.newsEmptyDescription,
+	newsCta: wardLabels.newsCta,
+	storyCta: wardLabels.storyCta,
+	concernDescription: wardLabels.concernDescription,
+	concernCta: wardLabels.concernCta,
+};
+
+const WardHero = ({ ward, labels }: { ward: WardRecord; labels: WardCopy }) => {
 	return (
 		<section className="bg-council-green">
 			<div className="mx-auto grid w-full max-w-council items-center gap-10 px-5 pb-16 pt-36 md:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(280px,520px)] lg:gap-16 lg:pb-20 lg:pt-44 min-[1408px]:px-0">
 				<div>
 					<Link href={wardLabels.backHref} className="inline-flex w-fit items-center gap-2 text-sm font-bold text-council-lime focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-council-lime">
 						<ArrowLeft className="size-4" aria-hidden="true" />
-						{wardLabels.back}
+						{labels.back}
 					</Link>
-					<p className="mt-8 text-[11px] font-bold uppercase tracking-[0.16em] text-council-gold">{wardLabels.pill}</p>
+					<p className="mt-8 text-[11px] font-bold uppercase tracking-[0.16em] text-council-gold">{labels.pill}</p>
 					<p className="mt-6 text-sm font-bold uppercase tracking-[0.14em] text-council-lime">{ward.code}</p>
 					<h1 className="mt-2 max-w-[640px] text-[42px] font-medium leading-[46px] tracking-[-0.84px] text-white md:text-[52px] md:leading-[56px] lg:text-[64px] lg:leading-[68px] lg:tracking-[-1.28px]">{ward.name} Ward</h1>
 					<p className="mt-5 max-w-[560px] text-lg font-normal leading-8 text-white/90">{ward.introduction}</p>
@@ -37,7 +76,7 @@ const WardHero = ({ ward }: { ward: WardRecord }) => {
 	);
 };
 
-const WardSwitcher = ({ slug }: { slug: string }) => {
+const WardSwitcher = ({ slug, wards }: { slug: string; wards: WardRecord[] }) => {
 	return (
 		<nav aria-label="Explore another ward" className="bg-white">
 			<div className="mx-auto grid w-full max-w-council grid-cols-2 gap-2.5 px-5 py-10 sm:gap-3 md:grid-cols-5 md:px-10 min-[1408px]:px-0">
@@ -54,23 +93,49 @@ const WardSwitcher = ({ slug }: { slug: string }) => {
 	);
 };
 
-const WardSection = ({ slug }: { slug: string }) => {
-	const ward = getWard(slug);
+const WardSection = ({
+	slug,
+	ward: resolvedWard,
+	wards = staticWards,
+	projects,
+	articles,
+	departments,
+	relatedWork,
+	labels = defaultWardCopy,
+}: {
+	slug: string;
+	ward?: WardRecord | null;
+	wards?: WardRecord[];
+	projects?: CouncilProject[];
+	articles?: NewsArticle[];
+	departments?: CouncilDepartment[];
+	relatedWork?: {
+		wardEyebrow?: string;
+		wardNewsTitle?: string;
+		wardDesksTitle?: string;
+		wardEmpty?: string;
+		viewAllNews?: string;
+		readStory?: string;
+	};
+	labels?: WardCopy;
+}) => {
+	const ward = resolvedWard ?? getWard(slug);
 	if (!ward) return null;
 
 	const wardSlug = ward.slug as WardSlug;
-	const linkedProjects = getProjectsForWard(wardSlug);
-	const linkedNews = getNewsForWard(wardSlug);
-	const linkedDepartments = getDepartmentsForWard(wardSlug);
+	const collections = { projects, articles, departments, wards };
+	const linkedProjects = getProjectsForWard(wardSlug, 6, collections);
+	const linkedNews = getNewsForWard(wardSlug, 6, collections);
+	const linkedDepartments = getDepartmentsForWard(wardSlug, 4, collections);
 
 	return (
 		<>
-			<WardHero ward={ward} />
-			<WardSwitcher slug={ward.slug} />
+			<WardHero ward={ward} labels={labels} />
+			<WardSwitcher slug={ward.slug} wards={wards} />
 			<section className="bg-[#F8F7F2] py-20 lg:py-24">
 				<div className="mx-auto grid w-full max-w-council items-center gap-8 px-5 md:px-10 lg:grid-cols-[minmax(0,1fr)_500px] lg:gap-16 min-[1408px]:px-0">
 					<div>
-						<p className="text-[11px] font-bold uppercase tracking-[0.14em] text-council-gold">{wardLabels.overviewEyebrow}</p>
+						<p className="text-[11px] font-bold uppercase tracking-[0.14em] text-council-gold">{labels.overviewEyebrow}</p>
 						<h2 className="mt-3 max-w-[724px] text-[32px] font-bold leading-10 text-council-green sm:text-[42px] sm:leading-[48px]">{ward.overviewHeading}</h2>
 						<div className="mt-5 max-w-[724px] space-y-4 text-lg font-medium leading-7 text-council-subtle">
 							{ward.overviewParagraphs.map((paragraph) => (
@@ -80,7 +145,7 @@ const WardSection = ({ slug }: { slug: string }) => {
 						</div>
 					</div>
 					<aside className="rounded-[24px] bg-white p-6 sm:p-8">
-						<h3 className="text-[26px] font-bold leading-8 text-council-green">{wardLabels.facilitiesTitle}</h3>
+						<h3 className="text-[26px] font-bold leading-8 text-council-green">{labels.facilitiesTitle}</h3>
 						<ul className="mt-6 space-y-4">
 							{ward.facilities.map((facility) => (
 								<li key={facility} className="flex items-start gap-3 text-base font-medium leading-6 text-council-subtle">
@@ -100,11 +165,11 @@ const WardSection = ({ slug }: { slug: string }) => {
 					<div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
 						<div className="max-w-[720px]">
 							{ward.projectsEyebrow ? <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-council-gold">{ward.projectsEyebrow}</p> : null}
-							<h2 className="mt-3 text-[32px] font-bold leading-10 text-council-green sm:text-[42px] sm:leading-[48px]">{wardLabels.projectsTitle}</h2>
-							<p className="mt-3 text-base font-medium leading-6 text-council-subtle lg:text-[17px]">{wardLabels.projectsDescription}</p>
+							<h2 className="mt-3 text-[32px] font-bold leading-10 text-council-green sm:text-[42px] sm:leading-[48px]">{labels.projectsTitle}</h2>
+							<p className="mt-3 text-base font-medium leading-6 text-council-subtle lg:text-[17px]">{labels.projectsDescription}</p>
 						</div>
 						<Link href={wardLabels.projectsHref} className="inline-flex w-fit items-center gap-2 rounded-full bg-council-green px-5 py-3.5 text-base font-bold text-white focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-council-lime">
-							{wardLabels.projectsCta}
+							{labels.projectsCta}
 							<ArrowUpRight className="size-4" aria-hidden="true" />
 						</Link>
 					</div>
@@ -121,7 +186,7 @@ const WardSection = ({ slug }: { slug: string }) => {
 										<p className="mt-3 text-base font-normal leading-6 text-council-subtle">{project.description}</p>
 										<p className="mt-4 text-[13px] font-medium text-council-subtle">{project.meta}</p>
 										<Link href={wardLabels.projectsHref} className="mt-5 inline-flex w-fit items-center gap-2 text-base font-bold text-council-green focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-council-green">
-											{wardLabels.projectCta}
+											{labels.projectCta}
 											<ArrowUpRight className="size-4" aria-hidden="true" />
 										</Link>
 									</article>
@@ -135,11 +200,16 @@ const WardSection = ({ slug }: { slug: string }) => {
 			</section>
 
 			<RelatedWorkSection
-				eyebrow="On the ground"
+				eyebrow={relatedWork?.wardEyebrow || "On the ground"}
 				title={`In ${ward.name}`}
 				projects={linkedProjects}
 				articles={linkedNews}
 				departments={linkedDepartments}
+				emptyMessage={relatedWork?.wardEmpty}
+				newsTitle={relatedWork?.wardNewsTitle}
+				desksTitle={relatedWork?.wardDesksTitle}
+				viewAllNews={relatedWork?.viewAllNews}
+				readStory={relatedWork?.readStory}
 				tone="cream"
 			/>
 
@@ -149,10 +219,10 @@ const WardSection = ({ slug }: { slug: string }) => {
 						<div className="flex flex-col gap-6 rounded-[28px] bg-council-green px-6 py-10 sm:px-10 lg:flex-row lg:items-center lg:justify-between">
 							<div className="max-w-[720px]">
 								<h2 className="text-[32px] font-bold leading-10 text-white sm:text-[40px] sm:leading-[46px]">{wardConcernTitle(ward.name)}</h2>
-								<p className="mt-3 text-base font-medium leading-6 text-white/80 lg:text-[17px]">{wardLabels.concernDescription}</p>
+								<p className="mt-3 text-base font-medium leading-6 text-white/80 lg:text-[17px]">{labels.concernDescription}</p>
 							</div>
 							<Link href={wardLabels.concernHref} className="inline-flex w-fit items-center gap-2 rounded-full bg-council-lime px-5 py-3.5 text-base font-bold text-council-green focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white">
-								{wardLabels.concernCta}
+								{labels.concernCta}
 								<ArrowUpRight className="size-4" aria-hidden="true" />
 							</Link>
 						</div>

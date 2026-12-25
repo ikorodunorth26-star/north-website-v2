@@ -5,53 +5,61 @@ import { GoogleTagManager, GoogleAnalytics } from "@next/third-parties/google";
 import { Toaster } from "sonner";
 import "./globals.css";
 import NextTopLoader from "nextjs-toploader";
-import { siteDescription, siteJsonLd, siteLegalName, siteName, siteUrl } from "@/lib/seo";
+import { resolveSiteChrome } from "@/lib/cms/chrome";
+import { siteJsonLd, siteUrl } from "@/lib/seo";
 
 const appColor = "#173d32";
 const googleSiteVerification = process.env.GOOGLE_SITE_VERIFICATION;
 const googleAnalyticsId = process.env.NEXT_PUBLIC_GA_ID;
 const googleTagManagerId = process.env.NEXT_PUBLIC_GTM_ID;
 
-export const metadata: Metadata = {
-	metadataBase: new URL(siteUrl),
-	title: {
-		default: siteName,
-		template: `%s | ${siteName}`,
-	},
-	description: siteDescription,
-	applicationName: siteName,
-	authors: [{ name: siteLegalName, url: siteUrl }],
-	creator: siteLegalName,
-	publisher: siteLegalName,
-	category: "government",
-	referrer: "origin-when-cross-origin",
-	alternates: {
-		canonical: "/",
-	},
-	robots: {
-		index: true,
-		follow: true,
-		googleBot: {
+export async function generateMetadata(): Promise<Metadata> {
+	const chrome = await resolveSiteChrome();
+	const name = chrome.seo.siteName;
+	const legalName = chrome.seo.siteLegalName;
+	const description = chrome.seo.siteDescription;
+
+	return {
+		metadataBase: new URL(siteUrl),
+		title: {
+			default: name,
+			template: `%s | ${name}`,
+		},
+		description,
+		applicationName: name,
+		authors: [{ name: legalName, url: siteUrl }],
+		creator: legalName,
+		publisher: legalName,
+		category: "government",
+		referrer: "origin-when-cross-origin",
+		alternates: {
+			canonical: "/",
+		},
+		robots: {
 			index: true,
 			follow: true,
-			"max-image-preview": "large",
-			"max-snippet": -1,
-			"max-video-preview": -1,
+			googleBot: {
+				index: true,
+				follow: true,
+				"max-image-preview": "large",
+				"max-snippet": -1,
+				"max-video-preview": -1,
+			},
 		},
-	},
-	openGraph: {
-		type: "website",
-		locale: "en_NG",
-		url: "/",
-		siteName,
-		description: siteDescription,
-	},
-	twitter: {
-		card: "summary_large_image",
-		description: siteDescription,
-	},
-	...(googleSiteVerification ? { verification: { google: googleSiteVerification } } : {}),
-};
+		openGraph: {
+			type: "website",
+			locale: "en_NG",
+			url: "/",
+			siteName: name,
+			description,
+		},
+		twitter: {
+			card: "summary_large_image",
+			description,
+		},
+		...(googleSiteVerification ? { verification: { google: googleSiteVerification } } : {}),
+	};
+}
 
 export const viewport: Viewport = {
 	themeColor: appColor,
@@ -61,7 +69,9 @@ export const viewport: Viewport = {
 	userScalable: false,
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+	const chrome = await resolveSiteChrome();
+
 	return (
 		<html
 			lang="en-NG"
@@ -73,7 +83,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 					defaultTheme="light"
 					enableSystem
 					disableTransitionOnChange>
-					<JsonLd data={siteJsonLd()} />
+					<JsonLd data={siteJsonLd(chrome.seo)} />
 					<NextTopLoader
 						color="#c39828"
 						showSpinner={false}

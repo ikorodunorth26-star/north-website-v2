@@ -1,17 +1,20 @@
-import { legalDocuments } from "@/lib/content/legal";
 import { JsonLd } from "@/components/reususables/site";
+import { resolveLegalDocument } from "@/lib/cms/pages";
 import { breadcrumbJsonLd, createPageMetadata } from "@/lib/seo";
 import { LegalView } from "@/view";
 
-const document = legalDocuments["terms-of-use"];
+export async function generateMetadata() {
+	const document = await resolveLegalDocument("terms-of-use");
+	return createPageMetadata({
+		title: document.title,
+		description: document.description,
+		path: "/terms-of-use",
+	});
+}
 
-export const metadata = createPageMetadata({
-	title: document.title,
-	description: document.description,
-	path: "/terms-of-use",
-});
+const TermsOfUsePage = async () => {
+	const document = await resolveLegalDocument("terms-of-use");
 
-const TermsOfUsePage = () => {
 	return (
 		<>
 			<JsonLd

@@ -17,18 +17,22 @@ type LocalImageProps = {
 
 const fallbackImage = "/images/placeholders/image-fallback.svg";
 
+const isRemoteSrc = (value: string) => value.startsWith("https://") || value.startsWith("http://");
+
 const LocalImage = ({ src, alt, className, imageClassName, sizes = "100vw", priority = false, loading }: LocalImageProps) => {
 	const [failed, setFailed] = useState(false);
+	const resolvedSrc = failed ? fallbackImage : src;
 
 	return (
 		<div className={cn("relative overflow-hidden bg-council-image", className)}>
 			<Image
-				src={failed ? fallbackImage : src}
+				src={resolvedSrc}
 				alt={alt}
 				fill
 				priority={priority}
 				loading={priority ? undefined : loading}
 				sizes={sizes}
+				unoptimized={isRemoteSrc(resolvedSrc)}
 				className={cn("object-cover", imageClassName)}
 				onError={() => setFailed(true)}
 			/>
