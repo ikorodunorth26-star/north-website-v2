@@ -5,7 +5,7 @@ import { toFigmaAsset, type PublicImage } from "@/lib/api/images";
 import { aboutCommunity, aboutHistory, aboutImpact, aboutIntroduction, aboutPage, aboutRelated } from "@/lib/content/about";
 import { contactEmails, contactPage, contactPhones, enquiryTopics } from "@/lib/content/contact";
 import { departmentDirectory, departmentReach, departmentsPage } from "@/lib/content/departments";
-import { figmaAssets, type FigmaAsset } from "@/lib/content/figma-assets";
+import type { FigmaAsset } from "@/lib/content/figma-assets";
 import { homeAnnouncements, homeContent, homeDepartments, homeProjects, homeTeamMembers, homeWards } from "@/lib/content/home";
 import { landmarksPage } from "@/lib/content/landmarks";
 import { getLegalDocument, type LegalDocument } from "@/lib/content/legal";
