@@ -126,7 +126,9 @@ const DepartmentDirectory = ({
 					))}
 				</ul>
 			) : (
-				<p className="mt-8 text-lg font-medium text-council-subtle">{directory.empty}</p>
+				<p className="mt-8 text-lg font-medium text-council-subtle">
+					{items.length ? directory.empty : "No departments are listed right now."}
+				</p>
 			)}
 		</div>
 	);

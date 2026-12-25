@@ -43,7 +43,9 @@ const GallerySection = ({ albums }: GallerySectionProps) => {
 						))}
 					</div>
 				) : (
-					<div className="rounded-[20px] bg-card p-8 text-council-subtle">No albums match this filter. Try another category.</div>
+					<div className="rounded-[20px] bg-card p-8 text-council-subtle">
+						{albums.length ? "No albums match this filter. Try another category." : "No gallery albums are available right now."}
+					</div>
 				)}
 			</div>
 		</section>

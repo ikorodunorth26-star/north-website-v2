@@ -90,13 +90,17 @@ const ManagementTeamSection = ({ profileHrefs, officers = managementDirectory.of
 						<h2 className="text-[32px] font-medium leading-10 text-council-green sm:text-[42px] sm:leading-[48px] lg:text-[52px] lg:leading-[60px]">{managementDirectory.title}</h2>
 						<p className="mt-4 text-lg font-normal leading-7 text-council-subtle">{managementDirectory.description}</p>
 					</div>
-					<ul className="mt-7 grid grid-cols-1 gap-6 md:grid-cols-3">
-						{officers.map((officer) => (
-							<li key={officer.name}>
-								<ManagementOfficerCard officer={officer} profileHref={profileHrefs?.get(officer.name)} />
-							</li>
-						))}
-					</ul>
+					{officers.length ? (
+						<ul className="mt-7 grid grid-cols-1 gap-6 md:grid-cols-3">
+							{officers.map((officer) => (
+								<li key={officer.name}>
+									<ManagementOfficerCard officer={officer} profileHref={profileHrefs?.get(officer.name)} />
+								</li>
+							))}
+						</ul>
+					) : (
+						<p className="mt-7 rounded-[20px] bg-card p-8 text-council-subtle">No management officers are listed right now.</p>
+					)}
 				</div>
 			</section>
 

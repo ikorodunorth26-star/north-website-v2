@@ -25,6 +25,17 @@ const ProjectsSection = ({ projects = staticProjects }: { projects?: CouncilProj
 	const filteredProjects = listedProjects.filter((project) => projectMatches(project, activeCategory, query));
 	const showPagination = activeCategory === "all" && !query;
 
+	if (!projects.length) {
+		return (
+			<section className="bg-background py-14 lg:py-16">
+				<div className="mx-auto flex w-full min-w-0 max-w-council flex-col gap-9 px-5 md:px-10 min-[1408px]:px-0">
+					<div className="rounded-[20px] bg-card p-8 text-council-subtle">No projects are available right now.</div>
+					<SuggestProjectBanner />
+				</div>
+			</section>
+		);
+	}
+
 	return (
 		<section className="bg-background py-14 lg:py-16">
 			<div className="mx-auto flex w-full min-w-0 max-w-council flex-col gap-9 px-5 md:px-10 min-[1408px]:px-0">
@@ -57,7 +68,9 @@ const ProjectsSection = ({ projects = staticProjects }: { projects?: CouncilProj
 							))}
 						</div>
 					) : (
-						<div className="rounded-[20px] bg-card p-8 text-council-subtle">No projects match your current filter. Try another category or search term.</div>
+						<div className="rounded-[20px] bg-card p-8 text-council-subtle">
+							{listedProjects.length ? "No projects match your current filter. Try another category or search term." : "No other projects are available right now."}
+						</div>
 					)}
 					{showPagination ? <NewsPagination pageSize={Math.min(pageSize, filteredProjects.length)} totalPosts={filteredProjects.length} itemLabel="projects" label="Project pages" /> : null}
 					<SuggestProjectBanner />

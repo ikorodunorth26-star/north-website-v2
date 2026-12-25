@@ -23,6 +23,7 @@ const AboutLandmarks = ({ landmarks = staticLandmarks }: { landmarks?: Landmark[
 						<ArrowUpRight className="size-4" aria-hidden="true" />
 					</Link>
 				</div>
+				{featuredLandmarks.length ? (
 				<ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
 					{featuredLandmarks.map((landmark) => (
 						<li key={landmark.title}>
@@ -36,6 +37,9 @@ const AboutLandmarks = ({ landmarks = staticLandmarks }: { landmarks?: Landmark[
 						</li>
 					))}
 				</ul>
+				) : (
+					<p className="mt-10 rounded-[20px] bg-white p-8 text-council-subtle">No landmarks are available right now.</p>
+				)}
 			</div>
 		</section>
 	);

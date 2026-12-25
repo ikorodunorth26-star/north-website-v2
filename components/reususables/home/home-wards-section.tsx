@@ -38,7 +38,16 @@ const HomeWardsSection = ({
 }) => {
 	const [activeIndex, setActiveIndex] = useState(0);
 	const activeWard = wards[activeIndex] ?? wards[0];
-	if (!activeWard) return null;
+	if (!activeWard) {
+		return (
+			<section className="bg-[#f8f5ed] py-16 lg:py-24" aria-labelledby={id}>
+				<div className="mx-auto w-full max-w-council px-5 md:px-10 min-[1408px]:px-0">
+					<HomeSectionHeading id={id} eyebrow={copy.eyebrow} title={copy.title} description={copy.description} titleClassName="font-bold" columnClassName="max-w-none flex-1" descriptionClassName="max-w-none whitespace-pre-line" />
+					<p className="mt-10 rounded-[20px] bg-white p-8 text-council-subtle">No wards are available right now.</p>
+				</div>
+			</section>
+		);
+	}
 
 	const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
 		if (event.key !== "ArrowDown" && event.key !== "ArrowUp" && event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;

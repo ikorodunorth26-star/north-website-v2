@@ -27,6 +27,7 @@ const LandmarksSection = ({
 						</div>
 						<CategoryFilter categories={landmarkGroups} activeCategory={activeGroup} onCategoryChange={(value) => setActiveGroup(value as LandmarkGroup | "all")} label="Filter landmarks" />
 					</div>
+					{visibleLandmarks.length ? (
 					<ul className="mt-10 grid gap-5 md:grid-cols-2">
 						{visibleLandmarks.map((landmark) => (
 							<li key={landmark.title} className="md:[&:last-child:nth-child(odd)]:col-span-2">
@@ -58,6 +59,11 @@ const LandmarksSection = ({
 							</li>
 						))}
 					</ul>
+					) : (
+						<p className="mt-10 rounded-[20px] bg-white p-8 text-council-subtle">
+							{landmarks.length ? "No landmarks match this filter. Try another category." : "No landmarks are available right now."}
+						</p>
+					)}
 				</div>
 			</section>
 
@@ -65,6 +71,7 @@ const LandmarksSection = ({
 				<div className="mx-auto w-full max-w-council px-5 md:px-10 min-[1408px]:px-0">
 					<p className="text-[11px] font-bold uppercase tracking-[0.14em] text-council-gold">Culture</p>
 					<h2 className="mt-3 max-w-[720px] text-[32px] font-bold leading-10 text-council-green sm:text-[42px] sm:leading-[48px]">Customs still kept in the wards.</h2>
+					{cultureNotes.length ? (
 					<div className="mt-10 grid gap-5 lg:grid-cols-2">
 						{cultureNotes.map((note) => (
 							<article key={note.title} className="rounded-[24px] bg-white p-6 sm:p-8">
@@ -78,6 +85,9 @@ const LandmarksSection = ({
 							</article>
 						))}
 					</div>
+					) : (
+						<p className="mt-10 rounded-[20px] bg-white p-8 text-council-subtle">No culture notes are available right now.</p>
+					)}
 				</div>
 			</section>
 		</>

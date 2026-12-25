@@ -138,13 +138,17 @@ const ExecutiveCouncilSection = ({ chairmanProfileHref, profileHrefs, office = e
 						<h2 className="text-[32px] font-medium leading-10 text-council-green sm:text-[42px] sm:leading-[48px] lg:text-[52px] lg:leading-[60px]">{executiveDirectory.title}</h2>
 						<p className="mt-4 text-lg font-normal leading-7 text-council-subtle">{executiveDirectory.description}</p>
 					</div>
-					<ul className="mt-7 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-						{members.map((member) => (
-							<li key={`${member.name}-${member.role}`}>
-								<ExecutiveMemberCard member={member} profileHref={profileHrefs?.get(member.name)} />
-							</li>
-						))}
-					</ul>
+					{members.length ? (
+						<ul className="mt-7 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+							{members.map((member) => (
+								<li key={`${member.name}-${member.role}`}>
+									<ExecutiveMemberCard member={member} profileHref={profileHrefs?.get(member.name)} />
+								</li>
+							))}
+						</ul>
+					) : (
+						<p className="mt-7 rounded-[20px] bg-card p-8 text-council-subtle">No executive members are listed right now.</p>
+					)}
 				</div>
 			</section>
 

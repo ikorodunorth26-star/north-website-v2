@@ -89,13 +89,17 @@ const LegislativeHouseSection = ({ profileHrefs, members = legislativeDirectory.
 						<h2 className="text-[32px] font-medium leading-10 text-council-green sm:text-[42px] sm:leading-[48px] lg:text-[52px] lg:leading-[60px]">{legislativeDirectory.title}</h2>
 						<p className="mt-4 max-w-[570px] text-lg font-medium leading-7 text-council-subtle">{legislativeDirectory.description}</p>
 					</div>
-					<ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-						{members.map((member) => (
-							<li key={member.name}>
-								<LegislativeMemberCard member={member} profileHref={profileHrefs?.get(member.name)} />
-							</li>
-						))}
-					</ul>
+					{members.length ? (
+						<ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+							{members.map((member) => (
+								<li key={member.name}>
+									<LegislativeMemberCard member={member} profileHref={profileHrefs?.get(member.name)} />
+								</li>
+							))}
+						</ul>
+					) : (
+						<p className="mt-8 rounded-[20px] bg-card p-8 text-council-subtle">No legislative members are listed right now.</p>
+					)}
 				</div>
 			</section>
 		</>
