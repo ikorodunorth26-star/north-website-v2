@@ -3,9 +3,11 @@
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 
+import type { MapPlace } from "@/lib/content/map";
+
 const HomeMapExplorer = dynamic(() => import("./home-map-explorer"), { ssr: false });
 
-const HomeMapLoader = () => {
+const HomeMapLoader = ({ places }: { places?: MapPlace[] }) => {
 	const frameRef = useRef<HTMLDivElement>(null);
 	const [visible, setVisible] = useState(false);
 
@@ -32,7 +34,7 @@ const HomeMapLoader = () => {
 
 	return (
 		<div ref={frameRef}>
-			{visible ? <HomeMapExplorer /> : <div className="mt-10 h-[620px] rounded-[20px] bg-card shadow-soft sm:h-[700px] lg:mt-12 lg:h-[640px]" aria-hidden="true" />}
+			{visible ? <HomeMapExplorer places={places} /> : <div className="mt-10 h-[620px] rounded-[20px] bg-card shadow-soft sm:h-[700px] lg:mt-12 lg:h-[640px]" aria-hidden="true" />}
 		</div>
 	);
 };

@@ -7,7 +7,12 @@ import { contactEmails, contactPage, contactPhones, enquiryTopics } from "@/lib/
 import { departmentDirectory, departmentReach, departmentsPage } from "@/lib/content/departments";
 import type { FigmaAsset } from "@/lib/content/figma-assets";
 import { homeAnnouncements, homeContent, homeDepartments, homeProjects, homeTeamMembers, homeWards } from "@/lib/content/home";
+import { mapPlaces as staticMapPlaces, type MapCategoryId, type MapPlace } from "@/lib/content/map";
+import { executiveDirectory, executiveOffice, executiveRelated } from "@/lib/content/executive-council";
 import { landmarksPage } from "@/lib/content/landmarks";
+import { legislativeChamber, legislativeDirectory } from "@/lib/content/legislative-house";
+import { managementDirectory, managementOverview, managementRelated } from "@/lib/content/management-team";
+import { nulgeDirectory, nulgeExcoPage, nulgeOverview, nulgeRelated } from "@/lib/content/nulge-exco";
 import { getLegalDocument, type LegalDocument } from "@/lib/content/legal";
 import {
 	suggestProjectCategories,
@@ -50,6 +55,14 @@ type HomePageContent = {
 	wards?: { eyebrow?: string; title?: string; description?: string };
 	team?: { eyebrow?: string; title?: string; description?: string; cta?: string };
 	map?: { eyebrow?: string; title?: string; description?: string; cta?: string };
+	mapPlaces?: Array<{
+		id?: string;
+		name?: string;
+		address?: string;
+		category?: string;
+		lat?: number;
+		lng?: number;
+	}>;
 	wardCards?: Array<{
 		code?: string;
 		name?: string;
@@ -211,8 +224,29 @@ export const resolveHomeContent = cache(async () => {
 			team: { ...homeContent.team, ...content?.team },
 			map: { ...homeContent.map, ...content?.map },
 		},
+		mapPlaces: readMapPlaces(content?.mapPlaces),
 	};
 });
+
+const MAP_CATEGORIES = ["government", "health", "schools", "markets", "commercial"] as const;
+
+function isMapCategory(value: string | undefined): value is MapCategoryId {
+	return MAP_CATEGORIES.some((category) => category === value);
+}
+
+function readMapPlaces(value: HomePageContent["mapPlaces"]): MapPlace[] {
+	const places = (value ?? [])
+		.filter((place) => place.name && typeof place.lat === "number" && typeof place.lng === "number")
+		.map((place, index) => ({
+			id: place.id || `place-${index}`,
+			name: place.name || "",
+			address: place.address || "",
+			category: isMapCategory(place.category) ? place.category : "government",
+			lat: place.lat ?? 0,
+			lng: place.lng ?? 0,
+		}));
+	return places.length ? places : staticMapPlaces;
+}
 
 export const resolveAboutContent = cache(async () => {
 	const page = await fetchPublicPage<{
@@ -309,6 +343,7 @@ export const resolveDepartmentsPageContent = cache(async () => {
 	const page = await fetchPublicPage<{
 		directory?: typeof departmentDirectory;
 		reach?: typeof departmentReach;
+		ictPage?: { label?: string; title?: string; description?: string; labelHref?: string };
 	}>("departments");
 
 	return {
@@ -319,6 +354,171 @@ export const resolveDepartmentsPageContent = cache(async () => {
 		},
 		directory: page?.content?.directory ? { ...departmentDirectory, ...page.content.directory } : departmentDirectory,
 		reach: page?.content?.reach ? { ...departmentReach, ...page.content.reach } : departmentReach,
+		ictPage: page?.content?.ictPage,
+	};
+});
+
+type GovernmentOverview = {
+	eyebrow?: string;
+	heading?: string;
+	description?: string;
+	responsibilities?: Array<{ title?: string; description?: string }>;
+};
+
+type GovernmentDirectory = {
+	title?: string;
+	description?: string;
+};
+
+type GovernmentRelated = {
+	title?: string;
+	links?: Array<{ href?: string; title?: string; description?: string }>;
+};
+
+type GovernmentOffice = {
+	heading?: string;
+	introduction?: string;
+	briefLabel?: string;
+	statement?: string;
+	paragraphs?: string[];
+	email?: string;
+	phone?: string;
+	profileLabel?: string;
+};
+
+function mergeOverview<T extends { eyebrow: string; heading: string; description: string; responsibilities: Array<{ title: string; description: string }> }>(
+	fallback: T,
+	value?: GovernmentOverview,
+): T {
+	if (!value) return fallback;
+	const responsibilities = (value.responsibilities ?? [])
+		.filter((item) => item.title || item.description)
+		.map((item, index) => ({
+			title: item.title || fallback.responsibilities[index]?.title || "",
+			description: item.description || fallback.responsibilities[index]?.description || "",
+		}));
+	return {
+		...fallback,
+		eyebrow: value.eyebrow || fallback.eyebrow,
+		heading: value.heading || fallback.heading,
+		description: value.description || fallback.description,
+		responsibilities: responsibilities.length ? responsibilities : fallback.responsibilities,
+	};
+}
+
+function mergeDirectory<T extends { title: string; description: string }>(fallback: T, value?: GovernmentDirectory): T {
+	if (!value) return fallback;
+	return {
+		...fallback,
+		title: value.title || fallback.title,
+		description: value.description || fallback.description,
+	};
+}
+
+function mergeRelated<T extends { title: string; links: Array<{ href: string; title: string; description: string }> }>(
+	fallback: T,
+	value?: GovernmentRelated,
+): T {
+	if (!value) return fallback;
+	const links = (value.links ?? [])
+		.filter((link) => link.href && link.title)
+		.map((link) => ({
+			href: link.href || "",
+			title: link.title || "",
+			description: link.description || "",
+		}));
+	return {
+		...fallback,
+		title: value.title || fallback.title,
+		links: links.length ? links : fallback.links,
+	};
+}
+
+export const resolveExecutivePage = cache(async () => {
+	const page = await fetchPublicPage<{
+		office?: GovernmentOffice;
+		directory?: GovernmentDirectory;
+		related?: GovernmentRelated;
+	}>("executive");
+	const office = page?.content?.office;
+	return {
+		page: {
+			label: page?.label || "Leadership",
+			title: page?.title || "Executive Council",
+			description:
+				page?.description ||
+				"Meet the executive leadership guiding policy, coordinating council services and working for the people of Ikorodu North.",
+		},
+		office: {
+			...executiveOffice,
+			heading: office?.heading || executiveOffice.heading,
+			introduction: office?.introduction || executiveOffice.introduction,
+			briefLabel: office?.briefLabel || executiveOffice.briefLabel,
+			statement: office?.statement || executiveOffice.statement,
+			paragraphs: office?.paragraphs?.length ? office.paragraphs : executiveOffice.paragraphs,
+			email: office?.email || executiveOffice.email,
+			phone: office?.phone || executiveOffice.phone,
+			phoneHref: office?.phone ? `tel:${office.phone.replace(/[^\d+]/g, "")}` : executiveOffice.phoneHref,
+			profileLabel: office?.profileLabel || executiveOffice.profileLabel,
+		},
+		directory: mergeDirectory(executiveDirectory, page?.content?.directory),
+		related: mergeRelated(executiveRelated, page?.content?.related),
+	};
+});
+
+export const resolveLegislativePage = cache(async () => {
+	const page = await fetchPublicPage<{
+		overview?: GovernmentOverview;
+		directory?: GovernmentDirectory;
+	}>("legislative");
+	return {
+		page: {
+			label: page?.label || "Representative Arm",
+			title: page?.title || "Legislative House",
+			description:
+				page?.description ||
+				"Connecting the priorities of our communities with local lawmaking, oversight and accountable government in Ikorodu North.",
+		},
+		overview: mergeOverview(legislativeChamber, page?.content?.overview),
+		directory: mergeDirectory(legislativeDirectory, page?.content?.directory),
+	};
+});
+
+export const resolveManagementPage = cache(async () => {
+	const page = await fetchPublicPage<{
+		overview?: GovernmentOverview;
+		directory?: GovernmentDirectory;
+		related?: GovernmentRelated;
+	}>("management");
+	return {
+		page: {
+			label: page?.label || "Administration",
+			title: page?.title || "Management Team",
+			description:
+				page?.description ||
+				"Meet the officers who run day-to-day administration and coordinate the council’s departments.",
+		},
+		overview: mergeOverview(managementOverview, page?.content?.overview),
+		directory: mergeDirectory(managementDirectory, page?.content?.directory),
+		related: mergeRelated(managementRelated, page?.content?.related),
+	};
+});
+
+export const resolveNulgePage = cache(async () => {
+	const page = await fetchPublicPage<{
+		overview?: GovernmentOverview;
+		directory?: GovernmentDirectory;
+		related?: GovernmentRelated;
+	}>("nulge");
+	return {
+		page: {
+			label: page?.label || nulgeExcoPage.label,
+			title: page?.title || nulgeExcoPage.title,
+			description: page?.description || nulgeExcoPage.description,
+		},
+		overview: mergeOverview(nulgeOverview, page?.content?.overview),
+		directory: mergeDirectory(nulgeDirectory, page?.content?.directory),
+		related: mergeRelated(nulgeRelated, page?.content?.related),
 	};
 });
 

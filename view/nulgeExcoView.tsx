@@ -1,24 +1,22 @@
 import { NulgeExcoSection } from "@/components/reususables/government";
 import { PageIntro } from "@/components/reususables/site";
 import { resolvePersonProfileHrefsByNames } from "@/lib/api/public-people";
+import { resolveNulgePage } from "@/lib/cms/pages";
 import { resolveNulgeOfficerRecords } from "@/lib/cms/people";
-import { nulgeDirectory, nulgeExcoPage } from "@/lib/content/nulge-exco";
 
 const NulgeExcoView = async () => {
-	const officers = await resolveNulgeOfficerRecords();
+	const [officers, page] = await Promise.all([resolveNulgeOfficerRecords(), resolveNulgePage()]);
 	const profileHrefs = await resolvePersonProfileHrefsByNames(officers.map((officer) => officer.name));
 
 	return (
 		<>
-			<PageIntro
-				label={nulgeExcoPage.label}
-				title={nulgeExcoPage.title}
-				description={nulgeExcoPage.description}
-			/>
+			<PageIntro label={page.page.label} title={page.page.title} description={page.page.description} />
 			<NulgeExcoSection
 				officers={officers}
-				directoryTitle={nulgeDirectory.title}
-				directoryDescription={nulgeDirectory.description}
+				overview={page.overview}
+				directoryTitle={page.directory.title}
+				directoryDescription={page.directory.description}
+				related={page.related}
 				profileHrefs={profileHrefs}
 			/>
 		</>

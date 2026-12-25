@@ -22,7 +22,7 @@ const HomeView = async () => {
 			<HomeChairmanSection chairman={home.copy.chairman} />
 			<HomeWardsSection copy={home.copy.wards} wards={home.wards} />
 			<HomeTeamSection copy={home.copy.team} members={home.team} />
-			<HomeMapSection copy={home.copy.map} />
+			<HomeMapSection copy={home.copy.map} places={home.mapPlaces} />
 		</main>
 	);
 };

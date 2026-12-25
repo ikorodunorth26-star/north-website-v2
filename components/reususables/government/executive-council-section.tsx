@@ -57,6 +57,9 @@ const ExecutiveMemberCard = ({ member, profileHref }: { member: ExecutiveMember;
 };
 
 type ExecutiveCouncilSectionProps = {
+	directoryTitle?: string;
+	directoryDescription?: string;
+	related?: typeof executiveRelated;
 	chairmanProfileHref?: string | null;
 	profileHrefs?: Map<string, string>;
 	office?: {
@@ -76,7 +79,15 @@ type ExecutiveCouncilSectionProps = {
 	members?: ExecutiveMember[];
 };
 
-const ExecutiveCouncilSection = ({ chairmanProfileHref, profileHrefs, office = executiveOffice, members = executiveDirectory.members }: ExecutiveCouncilSectionProps) => {
+const ExecutiveCouncilSection = ({
+	chairmanProfileHref,
+	profileHrefs,
+	office = executiveOffice,
+	members = executiveDirectory.members,
+	directoryTitle = executiveDirectory.title,
+	directoryDescription = executiveDirectory.description,
+	related = executiveRelated,
+}: ExecutiveCouncilSectionProps) => {
 	return (
 		<>
 			<section className="bg-[#ece8db] py-16">
@@ -135,8 +146,8 @@ const ExecutiveCouncilSection = ({ chairmanProfileHref, profileHrefs, office = e
 			<section className="bg-background py-16">
 				<div className="mx-auto w-full max-w-council px-5 md:px-10 min-[1408px]:px-0">
 					<div className="max-w-[720px]">
-						<h2 className="text-[32px] font-medium leading-10 text-council-green sm:text-[42px] sm:leading-[48px] lg:text-[52px] lg:leading-[60px]">{executiveDirectory.title}</h2>
-						<p className="mt-4 text-lg font-normal leading-7 text-council-subtle">{executiveDirectory.description}</p>
+						<h2 className="text-[32px] font-medium leading-10 text-council-green sm:text-[42px] sm:leading-[48px] lg:text-[52px] lg:leading-[60px]">{directoryTitle}</h2>
+						<p className="mt-4 text-lg font-normal leading-7 text-council-subtle">{directoryDescription}</p>
 					</div>
 					{members.length ? (
 						<ul className="mt-7 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -154,9 +165,9 @@ const ExecutiveCouncilSection = ({ chairmanProfileHref, profileHrefs, office = e
 
 			<section className="bg-[#eeeadf] py-14">
 				<div className="mx-auto w-full max-w-council px-5 md:px-10 min-[1408px]:px-0">
-					<h2 className="text-[28px] font-medium leading-9 text-council-green sm:text-[32px] sm:leading-[45px]">{executiveRelated.title}</h2>
+					<h2 className="text-[28px] font-medium leading-9 text-council-green sm:text-[32px] sm:leading-[45px]">{related.title}</h2>
 					<ul className="mt-8 grid gap-8 lg:grid-cols-3 lg:gap-10">
-						{executiveRelated.links.map((link) => (
+						{related.links.map((link) => (
 							<li key={link.href}>
 								<Link href={link.href} className="flex flex-col gap-3 rounded-2xl py-1 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-council-green">
 									<span className="inline-flex items-center gap-2 text-[22px] font-medium leading-[31px] text-council-green">

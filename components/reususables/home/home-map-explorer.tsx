@@ -5,7 +5,7 @@ import Link from "next/link";
 import { MapPin, Minus, Plus, RotateCcw } from "lucide-react";
 import type { CircleMarker, LatLngTuple, Map as LeafletMap } from "leaflet";
 
-import { fullMapHref, mapCategories, mapCategoryById, mapPlaces, type MapCategoryId } from "@/lib/content/map";
+import { fullMapHref, mapCategories, mapCategoryById, mapPlaces as staticMapPlaces, type MapCategoryId, type MapPlace } from "@/lib/content/map";
 import { homeContent } from "@/lib/content/home";
 import { cn } from "@/lib/utils";
 
@@ -22,7 +22,8 @@ const initialView = { lat: 6.65, lng: 3.55, zoom: 12 };
 
 const toTuples = (points: { lat: number; lng: number }[]): LatLngTuple[] => points.map((point) => [point.lat, point.lng]);
 
-const HomeMapExplorer = () => {
+const HomeMapExplorer = ({ places = staticMapPlaces }: { places?: MapPlace[] }) => {
+	const mapPlaces = places.length ? places : staticMapPlaces;
 	const { map } = homeContent;
 	const mapElementRef = useRef<MapHost>(null);
 	const mapRef = useRef<LeafletMap | null>(null);
@@ -91,7 +92,7 @@ const HomeMapExplorer = () => {
 			markersRef.current = [];
 			setReady(false);
 		};
-	}, []);
+	}, [mapPlaces]);
 
 	useEffect(() => {
 		const mapInstance = mapElementRef.current?.__ikoroduMap ?? mapRef.current;

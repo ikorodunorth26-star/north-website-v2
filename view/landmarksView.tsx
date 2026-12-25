@@ -9,7 +9,15 @@ const LandmarksView = async () => {
 	return (
 		<>
 			<PageIntro label={page.label} title={page.title} description={page.description} />
-			<LandmarksSection landmarks={resolved.landmarks} cultureNotes={resolved.cultureNotes} />
+			<LandmarksSection
+				landmarks={resolved.landmarks}
+				cultureNotes={resolved.cultureNotes}
+				groups={resolved.groups}
+				listEyebrow={resolved.listEyebrow}
+				listTitle={resolved.listTitle}
+				cultureEyebrow={resolved.cultureEyebrow}
+				cultureTitle={resolved.cultureTitle}
+			/>
 		</>
 	);
 };

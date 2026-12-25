@@ -9,9 +9,19 @@ import { cultureNotes as staticCultureNotes, landmarkGroups, landmarks as static
 const LandmarksSection = ({
 	landmarks = staticLandmarks,
 	cultureNotes = staticCultureNotes,
+	groups = landmarkGroups,
+	listEyebrow = "Landmarks",
+	listTitle = "Places residents know by name.",
+	cultureEyebrow = "Culture",
+	cultureTitle = "Customs still kept in the wards.",
 }: {
 	landmarks?: Landmark[];
 	cultureNotes?: typeof staticCultureNotes;
+	groups?: ReadonlyArray<{ label: string; value: string }>;
+	listEyebrow?: string;
+	listTitle?: string;
+	cultureEyebrow?: string;
+	cultureTitle?: string;
 }) => {
 	const [activeGroup, setActiveGroup] = useState<LandmarkGroup | "all">("all");
 	const visibleLandmarks = useMemo(() => landmarks.filter((landmark) => activeGroup === "all" || landmark.group === activeGroup), [activeGroup, landmarks]);
@@ -22,10 +32,10 @@ const LandmarksSection = ({
 				<div className="mx-auto w-full max-w-council px-5 md:px-10 min-[1408px]:px-0">
 					<div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
 						<div className="max-w-[720px]">
-							<p className="text-[11px] font-bold uppercase tracking-[0.14em] text-council-gold">Landmarks</p>
-							<h2 className="mt-3 text-[32px] font-bold leading-10 text-council-green sm:text-[42px] sm:leading-[48px]">Places residents know by name.</h2>
+							<p className="text-[11px] font-bold uppercase tracking-[0.14em] text-council-gold">{listEyebrow}</p>
+							<h2 className="mt-3 text-[32px] font-bold leading-10 text-council-green sm:text-[42px] sm:leading-[48px]">{listTitle}</h2>
 						</div>
-						<CategoryFilter categories={landmarkGroups} activeCategory={activeGroup} onCategoryChange={(value) => setActiveGroup(value as LandmarkGroup | "all")} label="Filter landmarks" />
+						<CategoryFilter categories={groups} activeCategory={activeGroup} onCategoryChange={(value) => setActiveGroup(value as LandmarkGroup | "all")} label="Filter landmarks" />
 					</div>
 					{visibleLandmarks.length ? (
 					<ul className="mt-10 grid gap-5 md:grid-cols-2">
@@ -69,8 +79,8 @@ const LandmarksSection = ({
 
 			<section className="bg-[#E8EDDE] py-16 lg:py-24">
 				<div className="mx-auto w-full max-w-council px-5 md:px-10 min-[1408px]:px-0">
-					<p className="text-[11px] font-bold uppercase tracking-[0.14em] text-council-gold">Culture</p>
-					<h2 className="mt-3 max-w-[720px] text-[32px] font-bold leading-10 text-council-green sm:text-[42px] sm:leading-[48px]">Customs still kept in the wards.</h2>
+					<p className="text-[11px] font-bold uppercase tracking-[0.14em] text-council-gold">{cultureEyebrow}</p>
+					<h2 className="mt-3 max-w-[720px] text-[32px] font-bold leading-10 text-council-green sm:text-[42px] sm:leading-[48px]">{cultureTitle}</h2>
 					{cultureNotes.length ? (
 					<div className="mt-10 grid gap-5 lg:grid-cols-2">
 						{cultureNotes.map((note) => (

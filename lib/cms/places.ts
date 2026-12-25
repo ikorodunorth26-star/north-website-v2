@@ -1,6 +1,6 @@
 import { cache } from "react";
 
-import { fetchPublicData } from "@/lib/api/client";
+import { fetchPublicData, fetchPublicPage } from "@/lib/api/client";
 import { toFigmaAsset } from "@/lib/api/images";
 import {
 	councilDepartments,
@@ -9,7 +9,7 @@ import {
 	type CouncilDepartment,
 	type DepartmentIcon,
 } from "@/lib/content/departments";
-import { cultureNotes, landmarks, type Landmark, type LandmarkGroup } from "@/lib/content/landmarks";
+import { cultureNotes, landmarkGroups, landmarks, type Landmark, type LandmarkGroup } from "@/lib/content/landmarks";
 import { personPhoneHref } from "@/lib/content/people";
 import { getWard, wards, type WardProjectStatus, type WardRecord } from "@/lib/content/wards";
 
@@ -156,15 +156,47 @@ export const resolveDepartment = cache(async (slug: string) => {
 	return list.find((department) => department.slug === slug) ?? getDepartment(slug) ?? null;
 });
 
+type LandmarksPageContent = {
+	groups?: Array<{ label?: string; value?: string }>;
+	cultureNotes?: Array<{ eyebrow?: string; title?: string; paragraphs?: string[] }>;
+	listEyebrow?: string;
+	listTitle?: string;
+	cultureEyebrow?: string;
+	cultureTitle?: string;
+};
+
+function readCultureNotes(value: LandmarksPageContent["cultureNotes"]) {
+	const notes = (value ?? [])
+		.filter((note) => note.title || note.paragraphs?.length)
+		.map((note) => ({
+			eyebrow: note.eyebrow || "",
+			title: note.title || "",
+			paragraphs: note.paragraphs?.filter(Boolean) ?? [],
+		}));
+	return notes.length ? notes : cultureNotes;
+}
+
 export const resolveLandmarks = cache(async () => {
-	const data = await fetchPublicData<{ landmarks?: PublicLandmark[] }>("/v1/public/landmarks");
+	const [data, page] = await Promise.all([
+		fetchPublicData<{ landmarks?: PublicLandmark[] }>("/v1/public/landmarks"),
+		fetchPublicPage<LandmarksPageContent>("landmarks"),
+	]);
 	const remote = data?.landmarks ?? [];
-	if (!remote.length) return { landmarks, cultureNotes };
+	const groups = (page?.content?.groups ?? [])
+		.filter((group) => group.label && group.value)
+		.map((group) => ({ label: group.label || "", value: group.value || "" }));
 	return {
-		landmarks: [...remote]
-			.sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
-			.map((landmark) => mapLandmark(landmark, landmarks.find((item) => item.title === landmark.title))),
-		cultureNotes,
+		landmarks: remote.length
+			? [...remote]
+					.sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+					.map((landmark) => mapLandmark(landmark, landmarks.find((item) => item.title === landmark.title)))
+			: landmarks,
+		cultureNotes: readCultureNotes(page?.content?.cultureNotes),
+		groups: groups.length ? groups : [...landmarkGroups],
+		listEyebrow: page?.content?.listEyebrow || "Landmarks",
+		listTitle: page?.content?.listTitle || "Places residents know by name.",
+		cultureEyebrow: page?.content?.cultureEyebrow || "Culture",
+		cultureTitle: page?.content?.cultureTitle || "Customs still kept in the wards.",
 	};
 });
 

@@ -1,21 +1,24 @@
 import { ManagementTeamSection } from "@/components/reususables/government";
 import { PageIntro } from "@/components/reususables/site";
 import { resolvePersonProfileHrefsByNames } from "@/lib/api/public-people";
-import { resolvePageIntro } from "@/lib/cms/pages";
+import { resolveManagementPage } from "@/lib/cms/pages";
 import { resolveManagementOfficers } from "@/lib/cms/people";
-import { managementTeamPage } from "@/lib/content/management-team";
 
 const ManagementTeamView = async () => {
-	const [officers, page] = await Promise.all([
-		resolveManagementOfficers(),
-		resolvePageIntro("management", managementTeamPage),
-	]);
+	const [officers, page] = await Promise.all([resolveManagementOfficers(), resolveManagementPage()]);
 	const profileHrefs = await resolvePersonProfileHrefsByNames(officers.map((officer) => officer.name));
 
 	return (
 		<>
-			<PageIntro label={page.label} title={page.title} description={page.description} />
-			<ManagementTeamSection profileHrefs={profileHrefs} officers={officers} />
+			<PageIntro label={page.page.label} title={page.page.title} description={page.page.description} />
+			<ManagementTeamSection
+				profileHrefs={profileHrefs}
+				officers={officers}
+				overview={page.overview}
+				directoryTitle={page.directory.title}
+				directoryDescription={page.directory.description}
+				related={page.related}
+			/>
 		</>
 	);
 };

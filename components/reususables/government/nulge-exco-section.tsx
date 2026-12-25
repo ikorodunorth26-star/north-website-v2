@@ -64,23 +64,27 @@ const NulgeExcoSection = ({
 	directoryTitle,
 	directoryDescription,
 	profileHrefs,
+	overview = nulgeOverview,
+	related = nulgeRelated,
 }: {
 	officers: NulgeOfficer[];
 	directoryTitle: string;
 	directoryDescription: string;
 	profileHrefs?: Map<string, string>;
+	overview?: typeof nulgeOverview;
+	related?: typeof nulgeRelated;
 }) => {
 	return (
 		<>
 			<section className="bg-[#ece8db] py-16">
 				<div className="mx-auto flex w-full max-w-council flex-col gap-10 px-5 md:px-10 min-[1408px]:px-0">
-					<p className="inline-flex w-fit items-center rounded-[32px] bg-white px-6 py-3.5 text-base font-medium text-council-green">{nulgeOverview.eyebrow}</p>
+					<p className="inline-flex w-fit items-center rounded-[32px] bg-white px-6 py-3.5 text-base font-medium text-council-green">{overview.eyebrow}</p>
 					<div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between lg:gap-16">
-						<h2 className="max-w-[391px] text-[32px] font-medium leading-10 text-council-green sm:text-[40px] lg:text-[46px] lg:leading-[56px]">{nulgeOverview.heading}</h2>
-						<p className="max-w-[529px] text-lg font-medium leading-7 text-council-subtle lg:text-xl lg:leading-8">{nulgeOverview.description}</p>
+						<h2 className="max-w-[391px] text-[32px] font-medium leading-10 text-council-green sm:text-[40px] lg:text-[46px] lg:leading-[56px]">{overview.heading}</h2>
+						<p className="max-w-[529px] text-lg font-medium leading-7 text-council-subtle lg:text-xl lg:leading-8">{overview.description}</p>
 					</div>
 					<ul className="grid gap-8 lg:grid-cols-3 lg:gap-10">
-						{nulgeOverview.responsibilities.map((item) => (
+						{overview.responsibilities.map((item) => (
 							<li key={item.title} className="max-w-[400px]">
 								<h3 className="text-2xl font-medium leading-9 text-council-green">{item.title}</h3>
 								<p className="mt-3 text-lg font-medium leading-7 text-council-subtle">{item.description}</p>
@@ -112,9 +116,9 @@ const NulgeExcoSection = ({
 
 			<section className="bg-[#eeeadf] py-14">
 				<div className="mx-auto w-full max-w-council px-5 md:px-10 min-[1408px]:px-0">
-					<h2 className="text-[28px] font-medium leading-9 text-council-green sm:text-[32px] sm:leading-[45px]">{nulgeRelated.title}</h2>
+					<h2 className="text-[28px] font-medium leading-9 text-council-green sm:text-[32px] sm:leading-[45px]">{related.title}</h2>
 					<ul className="mt-8 grid gap-8 lg:grid-cols-3 lg:gap-10">
-						{nulgeRelated.links.map((link) => (
+						{related.links.map((link) => (
 							<li key={link.href}>
 								<Link href={link.href} className="flex flex-col gap-3 rounded-2xl py-1 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-council-green">
 									<span className="inline-flex items-center gap-2 text-[22px] font-medium leading-[31px] text-council-green">
