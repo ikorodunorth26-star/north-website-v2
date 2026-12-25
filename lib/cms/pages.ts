@@ -322,8 +322,19 @@ export const resolveDepartmentsPageContent = cache(async () => {
 	};
 });
 
+export const resolvePageIntro = cache(
+	async (key: string, fallback: { label: string; title: string; description: string }) => {
+		const page = await fetchPublicPage(key);
+		return {
+			label: page?.label || fallback.label,
+			title: page?.title || fallback.title,
+			description: page?.description || fallback.description,
+		};
+	},
+);
+
 export const resolveLandmarksPage = cache(async () => {
-	return landmarksPage;
+	return resolvePageIntro("landmarks", landmarksPage);
 });
 
 export async function resolveLegalDocument(slug: LegalDocument["slug"]) {

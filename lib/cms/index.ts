@@ -7,6 +7,7 @@ export {
 	resolveDepartmentsPageContent,
 	resolveHomeContent,
 	resolveLandmarksPage,
+	resolvePageIntro,
 	resolveLegalDocument,
 	resolveRevenuePage,
 	resolveSuggestProjectContent,
