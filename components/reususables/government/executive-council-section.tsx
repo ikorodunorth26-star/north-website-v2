@@ -6,7 +6,6 @@ import { executiveDirectory, executiveOffice, executiveRelated, type ExecutiveMe
 import { personProfileCopy } from "@/lib/content/people";
 import { cn } from "@/lib/utils";
 
-import PersonPhoneLink from "./person-phone-link";
 import PersonProfileChip from "./person-profile-chip";
 
 const ExecutiveMemberCard = ({ member, profileHref }: { member: ExecutiveMember; profileHref?: string }) => {
@@ -42,7 +41,6 @@ const ExecutiveMemberCard = ({ member, profileHref }: { member: ExecutiveMember;
 						sizes="(min-width: 1024px) 387px, (min-width: 600px) 50vw, 100vw"
 					/>
 				)}
-				{member.phone ? <PersonPhoneLink phone={member.phone} /> : null}
 				{profileHref ? <PersonProfileChip href={profileHref} /> : null}
 			</div>
 			<div className="flex flex-col gap-2.5 px-3 pb-2">
