@@ -1,16 +1,20 @@
 import { HomeCarousel, NewsCard, PhotoGallery } from "@/components/reususables";
 import { ArticleLayout, ContentPlaceLinks, SectionHeading, StoryLink } from "@/components/reususables/site";
-import { councilFacebookUrl, getRelatedProjects, type CouncilProject } from "@/lib/content/projects";
+import type { CouncilDepartment } from "@/lib/content/departments";
+import { councilFacebookUrl, type CouncilProject } from "@/lib/content/projects";
 import { getDepartmentsForProject, getWardsForProject } from "@/lib/content/relations";
+import type { WardRecord } from "@/lib/content/wards";
 
 type ProjectDetailViewProps = {
 	project: CouncilProject;
+	relatedProjects: CouncilProject[];
+	wards?: WardRecord[];
+	departments?: CouncilDepartment[];
 };
 
-const ProjectDetailView = ({ project }: ProjectDetailViewProps) => {
-	const relatedProjects = getRelatedProjects(project.slug);
-	const linkedWards = getWardsForProject(project);
-	const linkedDepartments = getDepartmentsForProject(project);
+const ProjectDetailView = ({ project, relatedProjects, wards, departments }: ProjectDetailViewProps) => {
+	const linkedWards = getWardsForProject(project, { wards, departments });
+	const linkedDepartments = getDepartmentsForProject(project, { wards, departments });
 
 	return (
 		<>

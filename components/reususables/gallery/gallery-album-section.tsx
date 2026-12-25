@@ -3,8 +3,10 @@ import { ArrowUpRight } from "lucide-react";
 
 import type { GalleryAlbum } from "@/lib/content/gallery";
 import { getRelatedAlbums } from "@/lib/content/gallery";
-import { getArticle } from "@/lib/content/news";
+import type { CouncilDepartment } from "@/lib/content/departments";
+import { getArticle, type NewsArticle } from "@/lib/content/news";
 import { getDepartmentsForNews, getWardsForNews } from "@/lib/content/relations";
+import type { WardRecord } from "@/lib/content/wards";
 import { PhotoGallery } from "@/components/reususables/projects";
 import { ArticleLayout, ContentPlaceLinks, SectionHeading } from "@/components/reususables/site";
 
@@ -12,13 +14,17 @@ import GalleryCard from "./gallery-card";
 
 type GalleryAlbumSectionProps = {
 	album: GalleryAlbum;
+	albums?: GalleryAlbum[];
+	article?: NewsArticle | null;
+	wards?: WardRecord[];
+	departments?: CouncilDepartment[];
 };
 
-const GalleryAlbumSection = ({ album }: GalleryAlbumSectionProps) => {
-	const relatedAlbums = getRelatedAlbums(album.slug);
-	const relatedArticle = getArticle(album.slug);
-	const linkedWards = relatedArticle ? getWardsForNews(relatedArticle) : [];
-	const linkedDepartments = relatedArticle ? getDepartmentsForNews(relatedArticle) : [];
+const GalleryAlbumSection = ({ album, albums, article, wards, departments }: GalleryAlbumSectionProps) => {
+	const relatedAlbums = albums?.length ? albums.filter((item) => item.slug !== album.slug).slice(0, 3) : getRelatedAlbums(album.slug);
+	const relatedArticle = article ?? getArticle(album.slug);
+	const linkedWards = relatedArticle ? getWardsForNews(relatedArticle, { wards, departments }) : [];
+	const linkedDepartments = relatedArticle ? getDepartmentsForNews(relatedArticle, { wards, departments }) : [];
 
 	return (
 		<>

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { JsonLd } from "@/components/reususables/site";
-import { allNewsArticles } from "@/lib/content/news";
+import { listNewsSlugs, relatedNewsArticles, resolveNewsArticle, resolveNewsList } from "@/lib/cms/news";
+import { resolveDepartments, resolveWards } from "@/lib/cms/places";
 import { articleJsonLd, breadcrumbJsonLd, createPageMetadata, publishedIso } from "@/lib/seo";
 import { NewsArticleView } from "@/view";
 
@@ -10,13 +11,14 @@ type NewsArticlePageProps = {
 	params: Promise<{ slug: string }>;
 };
 
-export const generateStaticParams = () => {
-	return allNewsArticles.map((article) => ({ slug: article.slug }));
+export const generateStaticParams = async () => {
+	const slugs = await listNewsSlugs();
+	return slugs.map((slug) => ({ slug }));
 };
 
 export const generateMetadata = async ({ params }: NewsArticlePageProps): Promise<Metadata> => {
 	const { slug } = await params;
-	const article = allNewsArticles.find((item) => item.slug === slug);
+	const article = await resolveNewsArticle(slug);
 
 	if (!article) {
 		return { title: "News article", robots: { index: false, follow: false } };
@@ -34,7 +36,7 @@ export const generateMetadata = async ({ params }: NewsArticlePageProps): Promis
 
 const NewsArticlePage = async ({ params }: NewsArticlePageProps) => {
 	const { slug } = await params;
-	const article = allNewsArticles.find((item) => item.slug === slug);
+	const [article, news, wards, departments] = await Promise.all([resolveNewsArticle(slug), resolveNewsList(), resolveWards(), resolveDepartments()]);
 
 	if (!article) {
 		notFound();
@@ -61,7 +63,7 @@ const NewsArticlePage = async ({ params }: NewsArticlePageProps) => {
 					}),
 				]}
 			/>
-			<NewsArticleView article={article} />
+			<NewsArticleView article={article} relatedArticles={relatedNewsArticles(news.all, article.slug)} wards={wards} departments={departments} />
 		</>
 	);
 };

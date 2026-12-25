@@ -2,8 +2,11 @@ import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, Check } from "lucide-react";
 
 import { LocalImage, RelatedWorkSection } from "@/components/reususables/site";
+import type { CouncilDepartment } from "@/lib/content/departments";
+import type { NewsArticle } from "@/lib/content/news";
+import type { CouncilProject } from "@/lib/content/projects";
 import { getDepartmentsForWard, getNewsForWard, getProjectsForWard, type WardSlug } from "@/lib/content/relations";
-import { getWard, wardConcernTitle, wardDisplayName, wardLabels, wards, type WardProjectStatus, type WardRecord } from "@/lib/content/wards";
+import { getWard, wardConcernTitle, wardDisplayName, wardLabels, wards as staticWards, type WardProjectStatus, type WardRecord } from "@/lib/content/wards";
 import { cn } from "@/lib/utils";
 
 const statusClassName: Record<WardProjectStatus, string> = {
@@ -37,7 +40,7 @@ const WardHero = ({ ward }: { ward: WardRecord }) => {
 	);
 };
 
-const WardSwitcher = ({ slug }: { slug: string }) => {
+const WardSwitcher = ({ slug, wards }: { slug: string; wards: WardRecord[] }) => {
 	return (
 		<nav aria-label="Explore another ward" className="bg-white">
 			<div className="mx-auto grid w-full max-w-council grid-cols-2 gap-2.5 px-5 py-10 sm:gap-3 md:grid-cols-5 md:px-10 min-[1408px]:px-0">
@@ -54,19 +57,34 @@ const WardSwitcher = ({ slug }: { slug: string }) => {
 	);
 };
 
-const WardSection = ({ slug }: { slug: string }) => {
-	const ward = getWard(slug);
+const WardSection = ({
+	slug,
+	ward: resolvedWard,
+	wards = staticWards,
+	projects,
+	articles,
+	departments,
+}: {
+	slug: string;
+	ward?: WardRecord | null;
+	wards?: WardRecord[];
+	projects?: CouncilProject[];
+	articles?: NewsArticle[];
+	departments?: CouncilDepartment[];
+}) => {
+	const ward = resolvedWard ?? getWard(slug);
 	if (!ward) return null;
 
 	const wardSlug = ward.slug as WardSlug;
-	const linkedProjects = getProjectsForWard(wardSlug);
-	const linkedNews = getNewsForWard(wardSlug);
-	const linkedDepartments = getDepartmentsForWard(wardSlug);
+	const collections = { projects, articles, departments, wards };
+	const linkedProjects = getProjectsForWard(wardSlug, 6, collections);
+	const linkedNews = getNewsForWard(wardSlug, 6, collections);
+	const linkedDepartments = getDepartmentsForWard(wardSlug, 4, collections);
 
 	return (
 		<>
 			<WardHero ward={ward} />
-			<WardSwitcher slug={ward.slug} />
+			<WardSwitcher slug={ward.slug} wards={wards} />
 			<section className="bg-[#F8F7F2] py-20 lg:py-24">
 				<div className="mx-auto grid w-full max-w-council items-center gap-8 px-5 md:px-10 lg:grid-cols-[minmax(0,1fr)_500px] lg:gap-16 min-[1408px]:px-0">
 					<div>

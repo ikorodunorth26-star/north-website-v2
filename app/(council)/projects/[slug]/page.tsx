@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { JsonLd } from "@/components/reususables/site";
-import { getProject, projects } from "@/lib/content/projects";
+import { resolveDepartments, resolveWards } from "@/lib/cms/places";
+import { listProjectSlugs, relatedProjects, resolveProject, resolveProjects } from "@/lib/cms/projects";
 import { articleJsonLd, breadcrumbJsonLd, createPageMetadata, publishedIso } from "@/lib/seo";
 import { ProjectDetailView } from "@/view";
 
@@ -10,13 +11,14 @@ type ProjectPageProps = {
 	params: Promise<{ slug: string }>;
 };
 
-export const generateStaticParams = () => {
-	return projects.map((project) => ({ slug: project.slug }));
+export const generateStaticParams = async () => {
+	const slugs = await listProjectSlugs();
+	return slugs.map((slug) => ({ slug }));
 };
 
 export const generateMetadata = async ({ params }: ProjectPageProps): Promise<Metadata> => {
 	const { slug } = await params;
-	const project = getProject(slug);
+	const project = await resolveProject(slug);
 
 	if (!project) {
 		return { title: "Project", robots: { index: false, follow: false } };
@@ -34,7 +36,7 @@ export const generateMetadata = async ({ params }: ProjectPageProps): Promise<Me
 
 const ProjectPage = async ({ params }: ProjectPageProps) => {
 	const { slug } = await params;
-	const project = getProject(slug);
+	const [project, projects, wards, departments] = await Promise.all([resolveProject(slug), resolveProjects(), resolveWards(), resolveDepartments()]);
 
 	if (!project) {
 		notFound();
@@ -61,7 +63,7 @@ const ProjectPage = async ({ params }: ProjectPageProps) => {
 					}),
 				]}
 			/>
-			<ProjectDetailView project={project} />
+			<ProjectDetailView project={project} relatedProjects={relatedProjects(projects, project.slug)} wards={wards} departments={departments} />
 		</>
 	);
 };

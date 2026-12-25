@@ -4,11 +4,17 @@ import { useMemo, useState } from "react";
 
 import { CategoryFilter } from "@/components/reususables/news";
 import { LocalImage } from "@/components/reususables/site";
-import { cultureNotes, landmarkGroups, landmarks, type LandmarkGroup } from "@/lib/content/landmarks";
+import { cultureNotes as staticCultureNotes, landmarkGroups, landmarks as staticLandmarks, type Landmark, type LandmarkGroup } from "@/lib/content/landmarks";
 
-const LandmarksSection = () => {
+const LandmarksSection = ({
+	landmarks = staticLandmarks,
+	cultureNotes = staticCultureNotes,
+}: {
+	landmarks?: Landmark[];
+	cultureNotes?: typeof staticCultureNotes;
+}) => {
 	const [activeGroup, setActiveGroup] = useState<LandmarkGroup | "all">("all");
-	const visibleLandmarks = useMemo(() => landmarks.filter((landmark) => activeGroup === "all" || landmark.group === activeGroup), [activeGroup]);
+	const visibleLandmarks = useMemo(() => landmarks.filter((landmark) => activeGroup === "all" || landmark.group === activeGroup), [activeGroup, landmarks]);
 
 	return (
 		<>

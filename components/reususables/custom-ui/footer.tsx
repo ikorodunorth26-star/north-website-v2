@@ -5,6 +5,7 @@ import { ArrowUpRight, MapPin, Phone } from "lucide-react";
 import { CouncilWordmark, SocialLinks, TypewriterText } from "@/components/reususables/site";
 import { figmaAssets } from "@/lib/content/figma-assets";
 import { homeWards } from "@/lib/content/home";
+import type { CouncilSocialLink } from "@/lib/content/social";
 import { getCurrentYear } from "@/lib/helper";
 
 const governmentLinks = [
@@ -15,7 +16,7 @@ const governmentLinks = [
 	{ href: "/government/departments", label: "Departments" },
 ];
 
-const wardLinks = homeWards.map((ward) => ({
+const defaultWardLinks = homeWards.map((ward) => ({
 	href: ward.href,
 	label: `${ward.code} · ${ward.name}`,
 }));
@@ -29,13 +30,39 @@ const exploreLinks = [
 	{ href: "/contact", label: "Contact" },
 ];
 
-const legalLinks = [
+const defaultLegalLinks = [
 	{ href: "/privacy-policy", label: "Privacy policy" },
 	{ href: "/accessibility", label: "Accessibility" },
 	{ href: "/terms-of-use", label: "Terms of use" },
 ];
 
-const Footer = () => {
+type FooterProps = {
+	headline?: string;
+	tagline?: string;
+	copyrightName?: string;
+	ctaHref?: string;
+	ctaLabel?: string;
+	legal?: Array<{ href: string; label: string }>;
+	wardLinks?: Array<{ href: string; label: string }>;
+	emails?: string[];
+	phone?: { href: string; label: string };
+	address?: string;
+	socialLinks?: CouncilSocialLink[];
+};
+
+const Footer = ({
+	headline = "A stronger community\nstarts with all of us.",
+	tagline = "Working together for a cleaner, safer and more prosperous Ikorodu North.",
+	copyrightName = "Ikorodu North LCDA",
+	ctaHref = "/contact",
+	ctaLabel = "Get in touch",
+	legal = defaultLegalLinks,
+	wardLinks = defaultWardLinks,
+	emails = ["info@ikorodunorthlcda.lg.gov.ng", "admin@ikorodunorthlcda.lg.gov.ng"],
+	phone = { href: "tel:+2348165442373", label: "+234 816 544 2373" },
+	address = "Ikorodu North, Lagos State",
+	socialLinks,
+}: FooterProps) => {
 	return (
 		<footer className="relative isolate overflow-hidden bg-council-dark text-council-cream">
 			<div aria-hidden="true" className="absolute inset-y-0 left-0 w-[45%] bg-gradient-to-r from-[#1f5243]/45 via-[#173f35]/20 to-transparent" />
@@ -44,14 +71,14 @@ const Footer = () => {
 					<div className="max-w-[760px]">
 						<TypewriterText
 							as="h2"
-							text={"A stronger community\nstarts with all of us."}
+							text={headline}
 							className="whitespace-pre-line text-[30px] font-medium leading-9 tracking-[-0.4px] sm:text-[34px] sm:leading-10 md:text-[40px] md:leading-[46px] lg:text-[52px] lg:leading-[58px] lg:tracking-[-1.5px]"
 						/>
 					</div>
 					<Link
-						href="/contact"
+						href={ctaHref}
 						className="inline-flex w-fit items-center gap-2.5 rounded-[32px] bg-council-lime px-[22px] py-[15px] text-base font-medium leading-[22px] text-council-green transition-transform hover:-translate-y-0.5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-council-lime focus-visible:ring-offset-2 focus-visible:ring-offset-council-dark">
-						Get in touch
+						{ctaLabel}
 						<ArrowUpRight className="size-[18px]" aria-hidden="true" />
 					</Link>
 				</div>
@@ -68,12 +95,10 @@ const Footer = () => {
 							/>
 							<CouncilWordmark />
 						</Link>
-						<p className="mt-6 max-w-[320px] text-base leading-[25.6px] text-council-footer">
-							Working together for a cleaner, safer and more prosperous Ikorodu North.
-						</p>
+						<p className="mt-6 max-w-[320px] text-base leading-[25.6px] text-council-footer">{tagline}</p>
 						<div className="mt-6">
 							<p className="text-sm font-medium leading-5 text-council-cream">Follow us</p>
-							<SocialLinks className="mt-3" tone="footer" showHandles />
+							<SocialLinks className="mt-3" tone="footer" showHandles links={socialLinks} />
 						</div>
 					</div>
 
@@ -125,25 +150,22 @@ const Footer = () => {
 					<div>
 						<h3 className="text-base font-medium leading-[22px] text-council-cream">Contact the council</h3>
 						<div className="mt-6 space-y-3 text-base leading-6 text-council-footer">
-							<p>
-								<Link href="mailto:info@ikorodunorthlcda.lg.gov.ng" className="break-all transition-colors hover:text-white">
-									info@ikorodunorthlcda.lg.gov.ng
-								</Link>
-							</p>
-							<p>
-								<Link href="mailto:admin@ikorodunorthlcda.lg.gov.ng" className="break-all transition-colors hover:text-white">
-									admin@ikorodunorthlcda.lg.gov.ng
-								</Link>
-							</p>
+							{emails.map((email) => (
+								<p key={email}>
+									<Link href={`mailto:${email}`} className="break-all transition-colors hover:text-white">
+										{email}
+									</Link>
+								</p>
+							))}
 							<p className="flex items-center gap-3 text-council-cream">
 								<Phone className="size-[18px] shrink-0" aria-hidden="true" />
-								<Link href="tel:+2348165442373" className="transition-colors hover:text-white">
-									Tel: +234 816 544 2373
+								<Link href={phone.href} className="transition-colors hover:text-white">
+									Tel: {phone.label}
 								</Link>
 							</p>
 							<p className="flex items-center gap-3">
 								<MapPin className="size-[18px] shrink-0" aria-hidden="true" />
-								Ikorodu North, Lagos State
+								{address}
 							</p>
 						</div>
 					</div>
@@ -151,7 +173,9 @@ const Footer = () => {
 
 				<div className="mt-12 flex flex-col gap-4 pt-6 text-xs leading-4 text-[#9eb5a8] lg:mt-10 lg:flex-row lg:items-center lg:justify-between">
 					<div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3 sm:gap-y-1">
-						<p>© {getCurrentYear()} Ikorodu North LCDA. All rights reserved.</p>
+						<p>
+							© {getCurrentYear()} {copyrightName}. All rights reserved.
+						</p>
 						<span className="hidden text-[#9eb5a8]/40 sm:inline" aria-hidden="true">
 							·
 						</span>
@@ -168,7 +192,7 @@ const Footer = () => {
 						</p>
 					</div>
 					<div className="flex flex-wrap gap-x-5 gap-y-2">
-						{legalLinks.map((link) => (
+						{legal.map((link) => (
 							<Link key={link.href} href={link.href} className="transition-colors hover:text-white">
 								{link.label}
 							</Link>

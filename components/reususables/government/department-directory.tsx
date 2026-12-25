@@ -7,7 +7,7 @@ import { ArrowUpRight, Search } from "lucide-react";
 import { CategoryFilter } from "@/components/reususables/news";
 import {
 	councilDepartments,
-	departmentDirectory,
+	departmentDirectory as staticDepartmentDirectory,
 	departmentHref,
 	departmentIcons,
 	type CouncilDepartment,
@@ -38,7 +38,7 @@ function matchesFilter(department: CouncilDepartment, filter: DepartmentFilter) 
 	}
 }
 
-const DepartmentCard = ({ department }: { department: CouncilDepartment }) => {
+const DepartmentCard = ({ department, profileLabel }: { department: CouncilDepartment; profileLabel: string }) => {
 	const Icon = departmentIcons[department.icon];
 
 	return (
@@ -65,45 +65,51 @@ const DepartmentCard = ({ department }: { department: CouncilDepartment }) => {
 				) : null}
 			</div>
 			<Link href={departmentHref(department.slug)} className="mt-auto inline-flex w-fit items-center gap-2 pt-6 text-lg font-bold text-council-green focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-council-green">
-				{departmentDirectory.profileLabel}
+				{profileLabel}
 				<ArrowUpRight className="size-[18px]" aria-hidden="true" />
 			</Link>
 		</article>
 	);
 };
 
-const DepartmentDirectory = () => {
+const DepartmentDirectory = ({
+	items = councilDepartments,
+	directory = staticDepartmentDirectory,
+}: {
+	items?: CouncilDepartment[];
+	directory?: typeof staticDepartmentDirectory;
+}) => {
 	const [query, setQuery] = useState("");
 	const [filter, setFilter] = useState<DepartmentFilter>("all");
 
 	const departments = useMemo(() => {
 		const needle = query.trim().toLowerCase();
-		return councilDepartments.filter((department) => {
+		return items.filter((department) => {
 			if (!matchesFilter(department, filter)) return false;
 			if (!needle) return true;
 			return [department.title, department.description, department.email].join(" ").toLowerCase().includes(needle);
 		});
-	}, [filter, query]);
+	}, [filter, items, query]);
 
 	return (
 		<div>
 			<div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-				<h2 className="text-[32px] font-medium leading-10 text-council-green sm:text-[42px] sm:leading-[48px]">{departmentDirectory.title}</h2>
+				<h2 className="text-[32px] font-medium leading-10 text-council-green sm:text-[42px] sm:leading-[48px]">{directory.title}</h2>
 				<label className="relative block w-full lg:max-w-[500px]">
-					<span className="sr-only">{departmentDirectory.searchPlaceholder}</span>
+					<span className="sr-only">{directory.searchPlaceholder}</span>
 					<Search className="pointer-events-none absolute left-4 top-1/2 size-[22px] -translate-y-1/2 text-council-subtle" aria-hidden="true" />
 					<input
 						type="search"
 						value={query}
 						onChange={(event) => setQuery(event.target.value)}
-						placeholder={departmentDirectory.searchPlaceholder}
+						placeholder={directory.searchPlaceholder}
 						className="h-[52px] w-full rounded-full border border-[#e2e6e0] bg-white pl-12 pr-4 text-[15px] text-council-green placeholder:text-[#758075] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-council-green"
 					/>
 				</label>
 			</div>
 			<div className="mt-6">
 				<CategoryFilter
-					categories={departmentDirectory.filters}
+					categories={directory.filters}
 					activeCategory={filter}
 					onCategoryChange={(value) => {
 						if (isDepartmentFilter(value)) setFilter(value);
@@ -115,12 +121,12 @@ const DepartmentDirectory = () => {
 				<ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
 					{departments.map((department) => (
 						<li key={department.title}>
-							<DepartmentCard department={department} />
+							<DepartmentCard department={department} profileLabel={directory.profileLabel} />
 						</li>
 					))}
 				</ul>
 			) : (
-				<p className="mt-8 text-lg font-medium text-council-subtle">{departmentDirectory.empty}</p>
+				<p className="mt-8 text-lg font-medium text-council-subtle">{directory.empty}</p>
 			)}
 		</div>
 	);

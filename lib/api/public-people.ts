@@ -11,82 +11,15 @@ import {
 	type PersonProfile,
 	type PersonTeam,
 } from "@/lib/content/people";
-
-type PublicPerson = {
-	slug: string;
-	team: string;
-	name: string;
-	title: string;
-	bio?: string;
-	email?: string | null;
-	phone?: string | null;
-	ward?: string | null;
-	sortOrder?: number;
-	portrait: {
-		url: string;
-		alt: string;
-		width: number | null;
-		height: number | null;
-	} | null;
-};
-
-function apiOrigin() {
-	const origin = (
-		process.env.NEXT_PUBLIC_API_URL ||
-		process.env.API_URL ||
-		""
-	).trim().replace(/\/$/, "");
-	return origin;
-}
-
-function unwrapPeople(json: {
-	data?: { people?: PublicPerson[]; person?: PublicPerson };
-	people?: PublicPerson[];
-	person?: PublicPerson;
-}) {
-	return {
-		people: json.data?.people ?? json.people ?? [],
-		person: json.data?.person ?? json.person ?? null,
-	};
-}
+import { fetchPublicPeopleRecords, fetchPublicPersonRecord, resolveNulgeOfficerRecords } from "@/lib/cms/people";
+import type { PublicPerson } from "@/lib/cms/types";
 
 export async function fetchPublicPeople(team?: string): Promise<PublicPerson[]> {
-	const origin = apiOrigin();
-	if (!origin) return [];
-
-	try {
-		const query = team ? `?team=${team}` : "";
-		const response = await fetch(`${origin}/v1/public/people${query}`, {
-			next: { revalidate: 60 },
-		});
-		if (!response.ok) return [];
-		const json = (await response.json()) as {
-			data?: { people?: PublicPerson[] };
-			people?: PublicPerson[];
-		};
-		return unwrapPeople(json).people;
-	} catch {
-		return [];
-	}
+	return fetchPublicPeopleRecords(team);
 }
 
 export async function fetchPublicPerson(slug: string): Promise<PublicPerson | null> {
-	const origin = apiOrigin();
-	if (!origin) return null;
-
-	try {
-		const response = await fetch(`${origin}/v1/public/people/${slug}`, {
-			next: { revalidate: 60 },
-		});
-		if (!response.ok) return null;
-		const json = (await response.json()) as {
-			data?: { person?: PublicPerson };
-			person?: PublicPerson;
-		};
-		return unwrapPeople(json).person;
-	} catch {
-		return null;
-	}
+	return fetchPublicPersonRecord(slug);
 }
 
 function toPersonProfile(person: PublicPerson): PersonProfile {
@@ -149,8 +82,7 @@ export function toNulgeOfficers(people: PublicPerson[]): NulgeOfficer[] {
 
 /** Prefer CMS data when the API has published NULGE officers; else static content. */
 export async function resolveNulgeOfficers(): Promise<NulgeOfficer[]> {
-	const people = await fetchPublicPeople("nulge");
-	const officers = toNulgeOfficers(people);
+	const officers = await resolveNulgeOfficerRecords();
 	return officers.length > 0 ? officers : nulgeDirectory.officers;
 }
 
@@ -194,15 +126,15 @@ export async function resolvePersonProfileHrefsByNames(names: string[]): Promise
 	const apiProfiles = (await fetchPublicPeople()).map(toPersonProfile).filter((person) => hasPublicProfile(person));
 
 	for (const name of unique) {
-		const staticProfile = findStaticPersonProfileByName(name);
-		if (staticProfile && hasPublicProfile(staticProfile)) {
-			hrefs.set(name, personHref(staticProfile.slug));
-			continue;
-		}
-
 		const apiProfile = findApiProfileByName(apiProfiles, name);
 		if (apiProfile) {
 			hrefs.set(name, personHref(apiProfile.slug));
+			continue;
+		}
+
+		const staticProfile = findStaticPersonProfileByName(name);
+		if (staticProfile && hasPublicProfile(staticProfile)) {
+			hrefs.set(name, personHref(staticProfile.slug));
 		}
 	}
 

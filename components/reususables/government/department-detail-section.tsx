@@ -10,19 +10,27 @@ import {
 	getRelatedDepartments,
 	type CouncilDepartment,
 } from "@/lib/content/departments";
+import type { NewsArticle } from "@/lib/content/news";
 import { personPhoneHref } from "@/lib/content/people";
+import type { CouncilProject } from "@/lib/content/projects";
 import { getNewsForDepartment, getProjectsForDepartment, getArticleHref, relatedWorkLabels } from "@/lib/content/relations";
 
 type DepartmentDetailSectionProps = {
 	department: CouncilDepartment;
 	/** Present only when the HOD has a published public profile. */
 	hodProfileHref?: string | null;
+	departments?: CouncilDepartment[];
+	projects?: CouncilProject[];
+	articles?: NewsArticle[];
 };
 
-const DepartmentDetailSection = ({ department, hodProfileHref }: DepartmentDetailSectionProps) => {
-	const related = getRelatedDepartments(department.slug);
-	const linkedProjects = getProjectsForDepartment(department.slug);
-	const linkedNews = getNewsForDepartment(department.slug, 3);
+const DepartmentDetailSection = ({ department, hodProfileHref, departments, projects, articles }: DepartmentDetailSectionProps) => {
+	const related = departments?.length
+		? departments.filter((item) => item.slug !== department.slug).slice(0, 3)
+		: getRelatedDepartments(department.slug);
+	const collections = { departments, projects, articles };
+	const linkedProjects = getProjectsForDepartment(department.slug, 6, collections);
+	const linkedNews = getNewsForDepartment(department.slug, 3, collections);
 	const hodPhone = department.head.phone ?? department.phone;
 	const hodPhoneHref = department.head.phoneHref ?? department.phoneHref ?? (hodPhone ? personPhoneHref(hodPhone) : undefined);
 	const Icon = departmentIcons[department.icon];

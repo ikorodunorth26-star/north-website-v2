@@ -6,7 +6,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { isRevenueIntent, revenueLookupTabs, type RevenueIntent } from "@/lib/content/revenue";
 import { cn } from "@/lib/utils";
 
-const RevenueLookup = () => {
+const RevenueLookup = ({ tabs = revenueLookupTabs }: { tabs?: { id: RevenueIntent; label: string; placeholder: string }[] }) => {
 	const router = useRouter();
 	const searchParams = useSearchParams();
 	const requested = searchParams.get("intent");
@@ -16,7 +16,8 @@ const RevenueLookup = () => {
 		setIntent(isRevenueIntent(requested) ? requested : "notice");
 	}, [requested]);
 
-	const activeTab = revenueLookupTabs.find((tab) => tab.id === intent) ?? revenueLookupTabs[0];
+	const lookupTabs = tabs.length ? tabs : revenueLookupTabs;
+	const activeTab = lookupTabs.find((tab) => tab.id === intent) ?? lookupTabs[0] ?? revenueLookupTabs[0];
 
 	const selectIntent = (next: RevenueIntent) => {
 		setIntent(next);
@@ -32,7 +33,7 @@ const RevenueLookup = () => {
 	return (
 		<form id="lookup" onSubmit={onSubmit} className="scroll-mt-8 rounded-[20px] bg-[#fffdf8] p-3 pb-6">
 			<div className="grid grid-cols-1 gap-1 rounded-[14px] bg-[#e8e9df] p-1 sm:grid-cols-3" role="tablist" aria-label="What to look up">
-				{revenueLookupTabs.map((tab) => {
+				{lookupTabs.map((tab) => {
 					const selected = tab.id === intent;
 					return (
 						<button

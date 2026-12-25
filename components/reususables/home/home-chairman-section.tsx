@@ -4,8 +4,16 @@ import { LocalImage, StoryLink, TypewriterText } from "@/components/reususables/
 
 const CHAIRMAN_PROFILE_HREF = "/government/people/mayor-ameen-olawale-ibrahim-apanisile";
 
-const HomeChairmanSection = () => {
-	const { chairman } = homeContent;
+type HomeChairmanSectionProps = {
+	chairman?: {
+		eyebrow: string;
+		title: string;
+		paragraphs: readonly string[] | string[];
+		cta: string;
+	};
+};
+
+const HomeChairmanSection = ({ chairman = homeContent.chairman }: HomeChairmanSectionProps) => {
 
 	return (
 		<section className="bg-[#f8f7f2] py-16 lg:py-24" aria-labelledby="home-chairman-heading">

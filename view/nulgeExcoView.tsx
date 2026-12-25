@@ -1,10 +1,11 @@
 import { NulgeExcoSection } from "@/components/reususables/government";
 import { PageIntro } from "@/components/reususables/site";
-import { resolveNulgeOfficers, resolvePersonProfileHrefsByNames } from "@/lib/api/public-people";
+import { resolvePersonProfileHrefsByNames } from "@/lib/api/public-people";
+import { resolveNulgeOfficerRecords } from "@/lib/cms/people";
 import { nulgeDirectory, nulgeExcoPage } from "@/lib/content/nulge-exco";
 
 const NulgeExcoView = async () => {
-	const officers = await resolveNulgeOfficers();
+	const officers = await resolveNulgeOfficerRecords();
 	const profileHrefs = await resolvePersonProfileHrefsByNames(officers.map((officer) => officer.name));
 
 	return (

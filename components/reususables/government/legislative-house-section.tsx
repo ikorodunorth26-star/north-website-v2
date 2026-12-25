@@ -59,9 +59,10 @@ const LegislativeMemberCard = ({ member, profileHref }: { member: LegislativeMem
 
 type LegislativeHouseSectionProps = {
 	profileHrefs?: Map<string, string>;
+	members?: LegislativeMember[];
 };
 
-const LegislativeHouseSection = ({ profileHrefs }: LegislativeHouseSectionProps) => {
+const LegislativeHouseSection = ({ profileHrefs, members = legislativeDirectory.members }: LegislativeHouseSectionProps) => {
 	return (
 		<>
 			<section className="bg-[#ece8db] py-16">
@@ -89,7 +90,7 @@ const LegislativeHouseSection = ({ profileHrefs }: LegislativeHouseSectionProps)
 						<p className="mt-4 max-w-[570px] text-lg font-medium leading-7 text-council-subtle">{legislativeDirectory.description}</p>
 					</div>
 					<ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-						{legislativeDirectory.members.map((member) => (
+						{members.map((member) => (
 							<li key={member.name}>
 								<LegislativeMemberCard member={member} profileHref={profileHrefs?.get(member.name)} />
 							</li>

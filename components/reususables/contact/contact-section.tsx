@@ -6,46 +6,60 @@ import { figmaAssets } from "@/lib/content/figma-assets";
 import { LocalImage, TypewriterText } from "../site";
 import ContactForm from "./contact-form";
 
-const contactCards = [
-	{
-		label: "Call the council",
-		icon: Phone,
-		value: (
-			<span className="flex flex-col">
-				{contactPhones.map((phone) => (
-					<a key={phone.href} href={phone.href} className="transition-colors hover:text-council-gold">
-						{phone.label}
-					</a>
-				))}
-			</span>
-		),
-	},
-	{
-		label: "General enquiries",
-		icon: Mail,
-		value: (
-			<a href={`mailto:${contactEmails.general}`} className="transition-colors hover:text-council-gold">
-				{contactEmails.general}
-			</a>
-		),
-	},
-	{
-		label: "Administrative enquiries",
-		icon: FileText,
-		value: (
-			<a href={`mailto:${contactEmails.administrative}`} className="transition-colors hover:text-council-gold">
-				{contactEmails.administrative}
-			</a>
-		),
-	},
-	{
-		label: "Office hours",
-		icon: Clock,
-		value: <span>Monday - Friday&nbsp;&nbsp;8:00AM - 4:00PM</span>,
-	},
-] as const;
+type ContactSectionProps = {
+	phones?: Array<{ label: string; href: string }>;
+	emails?: { general: string; administrative: string };
+	enquiryTopics?: string[];
+	officeHours?: string;
+	address?: string;
+};
 
-const ContactSection = () => {
+const ContactSection = ({
+	phones = [...contactPhones],
+	emails = contactEmails,
+	enquiryTopics,
+	officeHours = "Monday - Friday  8:00AM - 4:00PM",
+	address = "Ikorodu - Shagamu Rd, Ikorodu, 104101, Lagos",
+}: ContactSectionProps) => {
+	const contactCards = [
+		{
+			label: "Call the council",
+			icon: Phone,
+			value: (
+				<span className="flex flex-col">
+					{phones.map((phone) => (
+						<a key={phone.href} href={phone.href} className="transition-colors hover:text-council-gold">
+							{phone.label}
+						</a>
+					))}
+				</span>
+			),
+		},
+		{
+			label: "General enquiries",
+			icon: Mail,
+			value: (
+				<a href={`mailto:${emails.general}`} className="transition-colors hover:text-council-gold">
+					{emails.general}
+				</a>
+			),
+		},
+		{
+			label: "Administrative enquiries",
+			icon: FileText,
+			value: (
+				<a href={`mailto:${emails.administrative}`} className="transition-colors hover:text-council-gold">
+					{emails.administrative}
+				</a>
+			),
+		},
+		{
+			label: "Office hours",
+			icon: Clock,
+			value: <span>{officeHours}</span>,
+		},
+	];
+
 	return (
 		<>
 			<section className="bg-background py-16">
@@ -74,7 +88,7 @@ const ContactSection = () => {
 							})}
 						</ul>
 					</div>
-					<ContactForm />
+					<ContactForm inbox={emails.general} topics={enquiryTopics} />
 				</div>
 			</section>
 
@@ -91,18 +105,20 @@ const ContactSection = () => {
 						<p className="text-xl leading-[30px] text-council-green">
 							Ikorodu North LCDA
 							<br />
-							Ikorodu - Shagamu Rd, Ikorodu, 104101, Lagos
+							{address}
 						</p>
 						<p className="text-base font-medium leading-6 text-council-subtle">
 							Call ahead to confirm availability and any documents you need.
 							<br />
-							Office hours: Monday - Friday: 8:00 AM - 4:00PM.
+							Office hours: {officeHours}.
 							<br />
 							Closed on weekends and public holidays
 						</p>
-						<a href={contactPhones[0].href} className="w-fit text-base leading-6 text-council-green underline underline-offset-4 transition-colors hover:text-council-gold">
-							Call: {contactPhones[0].label}
-						</a>
+						{phones[0] ? (
+							<a href={phones[0].href} className="w-fit text-base leading-6 text-council-green underline underline-offset-4 transition-colors hover:text-council-gold">
+								Call: {phones[0].label}
+							</a>
+						) : null}
 					</div>
 				</div>
 			</section>

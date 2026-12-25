@@ -34,7 +34,13 @@ const fieldClassName =
 
 const labelClassName = "text-sm font-medium leading-[21px] text-council-green";
 
-const ContactForm = () => {
+const ContactForm = ({
+	inbox = contactEmails.general,
+	topics = enquiryTopics,
+}: {
+	inbox?: string;
+	topics?: readonly string[];
+}) => {
 	const [fields, setFields] = useState<ContactFields>(emptyFields);
 	const [errors, setErrors] = useState<ContactErrors>({});
 
@@ -71,7 +77,7 @@ const ContactForm = () => {
 			.filter((line) => line !== "")
 			.join("\n");
 
-		window.location.href = `mailto:${contactEmails.general}?subject=${encodeURIComponent(fields.topic)}&body=${encodeURIComponent(body)}`;
+		window.location.href = `mailto:${inbox}?subject=${encodeURIComponent(fields.topic)}&body=${encodeURIComponent(body)}`;
 	};
 
 	return (
@@ -145,7 +151,7 @@ const ContactForm = () => {
 						onChange={(event) => setField("topic", event.target.value)}
 						className={cn(fieldClassName, "appearance-none pr-12", !fields.topic && "text-[#758075]")}>
 						<option value="">Select a topic</option>
-						{enquiryTopics.map((topic) => (
+						{topics.map((topic) => (
 							<option key={topic} value={topic} className="text-council-green">
 								{topic}
 							</option>

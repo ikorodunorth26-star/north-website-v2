@@ -1,12 +1,15 @@
 import { DepartmentsSection } from "@/components/reususables/government";
 import { PageIntro } from "@/components/reususables/site";
-import { departmentsPage } from "@/lib/content/departments";
+import { resolveDepartmentsPageContent } from "@/lib/cms/pages";
+import { resolveDepartments } from "@/lib/cms/places";
 
-const DepartmentsView = () => {
+const DepartmentsView = async () => {
+	const [page, departments] = await Promise.all([resolveDepartmentsPageContent(), resolveDepartments()]);
+
 	return (
 		<>
-			<PageIntro label={departmentsPage.label} title={departmentsPage.title} description={departmentsPage.description} />
-			<DepartmentsSection />
+			<PageIntro label={page.page.label} title={page.page.title} description={page.page.description} />
+			<DepartmentsSection departments={departments} directory={page.directory} reach={page.reach} />
 		</>
 	);
 };

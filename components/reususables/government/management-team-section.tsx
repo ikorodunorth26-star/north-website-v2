@@ -60,9 +60,10 @@ const ManagementOfficerCard = ({ officer, profileHref }: { officer: ManagementOf
 
 type ManagementTeamSectionProps = {
 	profileHrefs?: Map<string, string>;
+	officers?: ManagementOfficer[];
 };
 
-const ManagementTeamSection = ({ profileHrefs }: ManagementTeamSectionProps) => {
+const ManagementTeamSection = ({ profileHrefs, officers = managementDirectory.officers }: ManagementTeamSectionProps) => {
 	return (
 		<>
 			<section className="bg-[#ece8db] py-16">
@@ -90,7 +91,7 @@ const ManagementTeamSection = ({ profileHrefs }: ManagementTeamSectionProps) => 
 						<p className="mt-4 text-lg font-normal leading-7 text-council-subtle">{managementDirectory.description}</p>
 					</div>
 					<ul className="mt-7 grid grid-cols-1 gap-6 md:grid-cols-3">
-						{managementDirectory.officers.map((officer) => (
+						{officers.map((officer) => (
 							<li key={officer.name}>
 								<ManagementOfficerCard officer={officer} profileHref={profileHrefs?.get(officer.name)} />
 							</li>

@@ -5,12 +5,12 @@ import { useState } from "react";
 import { revenueQuestions } from "@/lib/content/revenue";
 import { cn } from "@/lib/utils";
 
-const RevenueFaq = () => {
+const RevenueFaq = ({ questions = revenueQuestions }: { questions?: { question: string; answer?: string }[] }) => {
 	const [openIndex, setOpenIndex] = useState(0);
 
 	return (
 		<div className="flex flex-col gap-3">
-			{revenueQuestions.map((item, index) => {
+			{questions.map((item, index) => {
 				const open = openIndex === index;
 				const panelId = `revenue-faq-${index}`;
 				return (

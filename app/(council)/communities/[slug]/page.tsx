@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { JsonLd } from "@/components/reususables/site";
-import { getWard, wardDisplayName, wards } from "@/lib/content/wards";
+import { listWardSlugs, resolveWard } from "@/lib/cms/places";
+import { wardDisplayName } from "@/lib/content/wards";
 import { breadcrumbJsonLd, createPageMetadata } from "@/lib/seo";
 import { WardView } from "@/view";
 
@@ -10,13 +11,14 @@ type WardPageProps = {
 	params: Promise<{ slug: string }>;
 };
 
-export const generateStaticParams = () => {
-	return wards.map((ward) => ({ slug: ward.slug }));
+export const generateStaticParams = async () => {
+	const slugs = await listWardSlugs();
+	return slugs.map((slug) => ({ slug }));
 };
 
 export const generateMetadata = async ({ params }: WardPageProps): Promise<Metadata> => {
 	const { slug } = await params;
-	const ward = getWard(slug);
+	const ward = await resolveWard(slug);
 
 	if (!ward) {
 		return { title: "Community", robots: { index: false, follow: false } };
@@ -32,7 +34,7 @@ export const generateMetadata = async ({ params }: WardPageProps): Promise<Metad
 
 const WardPage = async ({ params }: WardPageProps) => {
 	const { slug } = await params;
-	const ward = getWard(slug);
+	const ward = await resolveWard(slug);
 
 	if (!ward) {
 		notFound();
@@ -47,7 +49,7 @@ const WardPage = async ({ params }: WardPageProps) => {
 					{ name: `${wardDisplayName(ward)} Ward`, path: `/communities/${ward.slug}` },
 				])}
 			/>
-			<WardView slug={slug} />
+			<WardView slug={slug} ward={ward} />
 		</>
 	);
 };

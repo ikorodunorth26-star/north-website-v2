@@ -6,7 +6,15 @@ import { BadgeCheck, Clock, CreditCard, Mail, MapPin, MessageSquare, Phone, Rece
 import RevenueFaq from "@/components/reususables/revenue/revenue-faq";
 import RevenueLookup from "@/components/reususables/revenue/revenue-lookup";
 import { figmaAssets } from "@/lib/content/figma-assets";
-import { revenueActions, revenueOfficeEmail, revenueSteps, type RevenueIntent } from "@/lib/content/revenue";
+import {
+	isRevenueIntent,
+	revenueActions,
+	revenueLookupTabs,
+	revenueOfficeEmail,
+	revenueQuestions,
+	revenueSteps,
+	type RevenueIntent,
+} from "@/lib/content/revenue";
 
 const column = "mx-auto w-full max-w-[1440px] px-5 md:px-10 lg:px-20";
 
@@ -34,7 +42,58 @@ const features = [
 	},
 ];
 
-const RevenuePortal = () => {
+type RevenuePortalCopy = {
+	heroKicker?: string;
+	heroHeading?: string;
+	heroDescription?: string;
+	officeEmail?: string;
+	lookupTabs?: Array<{ id?: string; label?: string; placeholder?: string }>;
+	actions?: Array<{ intent?: string; title?: string; description?: string }>;
+	steps?: Array<{ label?: string; title?: string; description?: string }>;
+	questions?: Array<{ question?: string; answer?: string }>;
+};
+
+const RevenuePortal = ({ copy }: { copy?: RevenuePortalCopy }) => {
+	const lookupTabs = (copy?.lookupTabs ?? [])
+		.map((tab) => {
+			const fallback = revenueLookupTabs.find((item) => item.id === tab.id) ?? revenueLookupTabs[0];
+			if (!isRevenueIntent(tab.id ?? null) || !fallback) return null;
+			return {
+				id: tab.id as RevenueIntent,
+				label: tab.label || fallback.label,
+				placeholder: tab.placeholder || fallback.placeholder,
+			};
+		})
+		.filter((tab): tab is { id: RevenueIntent; label: string; placeholder: string } => Boolean(tab));
+	const actions = (copy?.actions ?? [])
+		.map((action) => {
+			if (!isRevenueIntent(action.intent ?? null)) return null;
+			const fallback = revenueActions.find((item) => item.intent === action.intent) ?? revenueActions[0];
+			return {
+				intent: action.intent as RevenueIntent,
+				title: action.title || fallback.title,
+				description: action.description || fallback.description,
+			};
+		})
+		.filter((action): action is { intent: RevenueIntent; title: string; description: string } => Boolean(action));
+	const steps = (copy?.steps ?? [])
+		.map((step, index) => {
+			const fallback = revenueSteps[index] ?? revenueSteps[0];
+			return {
+				label: step.label || fallback.label,
+				title: step.title || fallback.title,
+				description: step.description || fallback.description,
+			};
+		})
+		.filter((step) => step.title);
+	const questions = (copy?.questions ?? [])
+		.map((item) => ({
+			question: item.question?.trim() ?? "",
+			answer: item.answer?.trim() || undefined,
+		}))
+		.filter((item) => item.question);
+	const officeEmail = copy?.officeEmail || revenueOfficeEmail;
+
 	return (
 		<div className="bg-[#f8f5ed] text-[#173d32]">
 			<section className="relative overflow-hidden bg-[#173d32] text-white">
@@ -58,17 +117,17 @@ const RevenuePortal = () => {
 					<div className="max-w-[680px]">
 						<p className="inline-flex items-center gap-2 text-xs font-bold leading-4 text-[#ddca90]">
 							<ShieldCheck className="size-[18px] text-white" aria-hidden="true" />
-							Official Revenue Portal
+							{copy?.heroKicker || "Official Revenue Portal"}
 						</p>
 						<h1 className="mt-4 max-w-[535px] text-[32px] font-bold leading-[40px] sm:text-[40px] sm:leading-[48px] lg:text-[56px] lg:leading-[64px]">
-							Pay your levies and fees online, simply and securely.
+							{copy?.heroHeading || "Pay your levies and fees online, simply and securely."}
 						</h1>
 						<p className="mt-6 max-w-[535px] text-base font-medium leading-7 text-white/70 lg:text-[19px] lg:leading-[30px]">
-							Pay a demand notice, check what you owe or confirm a receipt is genuine, all in one place for Ikorodu North LCDA.
+							{copy?.heroDescription || "Pay a demand notice, check what you owe or confirm a receipt is genuine, all in one place for Ikorodu North LCDA."}
 						</p>
 						<div className="mt-8">
 							<Suspense fallback={<div className="h-[199px] rounded-[20px] bg-[#fffdf8]" />}>
-								<RevenueLookup />
+								<RevenueLookup tabs={lookupTabs.length ? lookupTabs : undefined} />
 							</Suspense>
 						</div>
 					</div>
@@ -81,7 +140,7 @@ const RevenuePortal = () => {
 						What would you like to do?
 					</h2>
 					<div className="mt-10 grid gap-6 lg:grid-cols-3">
-						{revenueActions.map((action) => {
+						{(actions.length ? actions : revenueActions).map((action) => {
 							const Icon = actionIcons[action.intent];
 							return (
 								<article
@@ -128,7 +187,7 @@ const RevenuePortal = () => {
 						Four simple steps
 					</h2>
 					<ol className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-						{revenueSteps.map((step, index) => (
+						{(steps.length ? steps : revenueSteps).map((step, index) => (
 							<li key={step.title} className="rounded-[20px] bg-[#fffdf8] p-7">
 								<div className="flex items-center justify-between gap-3">
 									<p className="text-xs font-bold leading-4 tracking-[0.08em] text-[#c39828]">{step.label}</p>
@@ -176,7 +235,7 @@ const RevenuePortal = () => {
 						Frequently asked questions
 					</h2>
 					<div className="mt-10">
-						<RevenueFaq />
+						<RevenueFaq questions={questions.length ? questions : revenueQuestions} />
 					</div>
 				</div>
 			</section>
@@ -203,8 +262,8 @@ const RevenuePortal = () => {
 								</a>
 							</ContactRow>
 							<ContactRow icon={Mail} label="EMAIL">
-								<a href={`mailto:${revenueOfficeEmail}`} className="break-all focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#173d32]">
-									{revenueOfficeEmail}
+								<a href={`mailto:${officeEmail}`} className="break-all focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#173d32]">
+									{officeEmail}
 								</a>
 							</ContactRow>
 							<ContactRow icon={Clock} label="OFFICE HOURS">

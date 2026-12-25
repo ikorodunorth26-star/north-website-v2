@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next";
 
-import { councilDepartments, departmentHref } from "@/lib/content/departments";
-import { galleryAlbums } from "@/lib/content/gallery";
-import { allNewsArticles } from "@/lib/content/news";
-import { projects } from "@/lib/content/projects";
-import { wards } from "@/lib/content/wards";
+import { listGallerySlugs } from "@/lib/cms/gallery";
+import { listNewsSlugs, resolveNewsList } from "@/lib/cms/news";
+import { listDepartmentSlugs, listWardSlugs } from "@/lib/cms/places";
+import { listProjectSlugs, resolveProjects } from "@/lib/cms/projects";
+import { departmentHref } from "@/lib/content/departments";
 import { absoluteUrl, publishedIso } from "@/lib/seo";
 
 const staticRoutes: { path: string; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"]; priority: number }[] = [
@@ -27,54 +27,67 @@ const staticRoutes: { path: string; changeFrequency: MetadataRoute.Sitemap[numbe
 	{ path: "/terms-of-use", changeFrequency: "yearly", priority: 0.3 },
 ];
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+	const [newsSlugs, projectSlugs, wardSlugs, departmentSlugs, gallerySlugs, news, projects] = await Promise.all([
+		listNewsSlugs(),
+		listProjectSlugs(),
+		listWardSlugs(),
+		listDepartmentSlugs(),
+		listGallerySlugs(),
+		resolveNewsList(),
+		resolveProjects(),
+	]);
+
 	const pages = staticRoutes.map((route) => ({
 		url: absoluteUrl(route.path),
 		changeFrequency: route.changeFrequency,
 		priority: route.priority,
 	}));
 
-	const news = allNewsArticles.map((article) => {
-		const lastModified = publishedIso(article.date);
+	const newsPages = newsSlugs.map((slug) => {
+		const article = news.all.find((item) => item.slug === slug);
+		const lastModified = article ? publishedIso(article.date) : undefined;
 		return {
-			url: absoluteUrl(`/news/${article.slug}`),
+			url: absoluteUrl(`/news/${slug}`),
 			...(lastModified ? { lastModified } : {}),
 			changeFrequency: "monthly" as const,
 			priority: 0.7,
 		};
 	});
 
-	const projectPages = projects.map((project) => {
-		const lastModified = publishedIso(project.date);
+	const projectPages = projectSlugs.map((slug) => {
+		const project = projects.find((item) => item.slug === slug);
+		const lastModified = project ? publishedIso(project.date) : undefined;
 		return {
-			url: absoluteUrl(`/projects/${project.slug}`),
+			url: absoluteUrl(`/projects/${slug}`),
 			...(lastModified ? { lastModified } : {}),
 			changeFrequency: "monthly" as const,
 			priority: 0.7,
 		};
 	});
 
-	const communities = wards.map((ward) => ({
-		url: absoluteUrl(`/communities/${ward.slug}`),
+	const communities = wardSlugs.map((slug) => ({
+		url: absoluteUrl(`/communities/${slug}`),
 		changeFrequency: "monthly" as const,
 		priority: 0.7,
 	}));
 
-	const departments = councilDepartments.map((department) => ({
-		url: absoluteUrl(departmentHref(department.slug)),
+	const departments = departmentSlugs.map((slug) => ({
+		url: absoluteUrl(departmentHref(slug)),
 		changeFrequency: "monthly" as const,
 		priority: 0.6,
 	}));
 
-	const gallery = galleryAlbums.map((album) => {
-		const lastModified = publishedIso(album.date);
+	const gallery = gallerySlugs.map((slug) => {
+		const article = news.all.find((item) => item.slug === slug);
+		const lastModified = article ? publishedIso(article.date) : undefined;
 		return {
-			url: absoluteUrl(`/gallery/${album.slug}`),
+			url: absoluteUrl(`/gallery/${slug}`),
 			...(lastModified ? { lastModified } : {}),
 			changeFrequency: "monthly" as const,
 			priority: 0.6,
 		};
 	});
 
-	return [...pages, ...projectPages, ...news, ...gallery, ...communities, ...departments];
+	return [...pages, ...projectPages, ...newsPages, ...gallery, ...communities, ...departments];
 }

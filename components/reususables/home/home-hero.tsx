@@ -1,12 +1,22 @@
 import Link from "next/link";
 import { ArrowUpRight, MoveLeft, MoveRight } from "lucide-react";
 
-import { figmaAssets } from "@/lib/content/figma-assets";
+import { figmaAssets, type FigmaAsset } from "@/lib/content/figma-assets";
 import { homeContent } from "@/lib/content/home";
 import { LocalImage, TypewriterText } from "@/components/reususables/site";
 
-const HomeHero = () => {
-	const { hero } = homeContent;
+type HomeHeroProps = {
+	hero?: {
+		headline: string;
+		description: string;
+		cta: string;
+		ctaHref: string;
+		image: FigmaAsset;
+		imageClassName: string;
+	};
+};
+
+const HomeHero = ({ hero = homeContent.hero }: HomeHeroProps) => {
 
 	return (
 		<section className="relative isolate min-h-svh overflow-hidden bg-council-green text-white lg:min-h-[800px]" aria-labelledby="home-hero-title">

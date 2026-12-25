@@ -1,13 +1,12 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 
-import { landmarks } from "@/lib/content/landmarks";
+import { landmarks as staticLandmarks, type Landmark } from "@/lib/content/landmarks";
 
 import { LocalImage } from "../site";
 
-const featuredLandmarks = landmarks.filter((landmark) => landmark.image).slice(0, 4);
-
-const AboutLandmarks = () => {
+const AboutLandmarks = ({ landmarks = staticLandmarks }: { landmarks?: Landmark[] }) => {
+	const featuredLandmarks = landmarks.filter((landmark) => landmark.image).slice(0, 4);
 	return (
 		<section className="bg-[#F8F7F2] py-16">
 			<div className="mx-auto w-full max-w-council px-5 md:px-10 min-[1408px]:px-0">

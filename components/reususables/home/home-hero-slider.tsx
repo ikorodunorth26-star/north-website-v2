@@ -3,23 +3,46 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MoveLeft, MoveRight } from "lucide-react";
 
+import type { FigmaAsset } from "@/lib/content/figma-assets";
 import { homeContent } from "@/lib/content/home";
 import { cn } from "@/lib/utils";
 
 import HomeEditorialSlide from "./home-editorial-slide";
 import HomeHero from "./home-hero";
 
-const slideCount = homeContent.editorialSlides.length + 1;
 const AUTO_SLIDE_MS = 10000;
 
-const HomeHeroSlider = () => {
+type HomeHeroSliderProps = {
+	hero?: {
+		headline: string;
+		description: string;
+		cta: string;
+		ctaHref: string;
+		image: FigmaAsset;
+		imageClassName: string;
+	};
+	editorialSlides?: Array<{
+		headline: string;
+		description: string;
+		cta: string;
+		href: string;
+		image: FigmaAsset;
+		imageClassName: string;
+	}>;
+};
+
+const HomeHeroSlider = ({ hero = homeContent.hero, editorialSlides = [...homeContent.editorialSlides] }: HomeHeroSliderProps) => {
+	const slideCount = editorialSlides.length + 1;
 	const [index, setIndex] = useState(0);
 	const rootRef = useRef<HTMLDivElement>(null);
 	const pausedRef = useRef(false);
 
-	const showSlide = useCallback((next: number) => {
-		setIndex(((next % slideCount) + slideCount) % slideCount);
-	}, []);
+	const showSlide = useCallback(
+		(next: number) => {
+			setIndex(((next % slideCount) + slideCount) % slideCount);
+		},
+		[slideCount],
+	);
 
 	useEffect(() => {
 		const root = rootRef.current;
@@ -73,7 +96,7 @@ const HomeHeroSlider = () => {
 			root.removeEventListener("focusin", pause);
 			root.removeEventListener("focusout", resume);
 		};
-	}, []);
+	}, [slideCount]);
 
 	return (
 		<div ref={rootRef} className="relative overflow-hidden" aria-roledescription="carousel" aria-label="Homepage highlights">
@@ -81,10 +104,10 @@ const HomeHeroSlider = () => {
 				className="flex transition-transform duration-700 ease-out motion-reduce:transition-none"
 				style={{ width: `${slideCount * 100}%`, transform: `translate3d(-${(index * 100) / slideCount}%, 0, 0)` }}>
 				<div className="relative shrink-0 [&_section>div.relative.z-10>div.flex.items-end.justify-between]:invisible" style={{ width: `${100 / slideCount}%` }} aria-hidden={index !== 0} inert={index !== 0}>
-					<HomeHero />
+					<HomeHero hero={hero} />
 				</div>
 
-				{homeContent.editorialSlides.map((slide, editorialIndex) => {
+				{editorialSlides.map((slide, editorialIndex) => {
 					const slideIndex = editorialIndex + 1;
 
 					return (

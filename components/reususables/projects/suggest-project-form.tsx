@@ -39,7 +39,15 @@ const fieldClassName =
 
 const labelClassName = "text-sm font-medium leading-[21px] text-council-green";
 
-const SuggestProjectForm = () => {
+const SuggestProjectForm = ({
+	inbox = suggestProjectInbox,
+	wards = suggestProjectWards,
+	categories = suggestProjectCategories,
+}: {
+	inbox?: string;
+	wards?: readonly string[];
+	categories?: readonly string[];
+}) => {
 	const [fields, setFields] = useState<SuggestFields>(emptyFields);
 	const [photos, setPhotos] = useState<File[]>([]);
 	const [dragging, setDragging] = useState(false);
@@ -98,7 +106,7 @@ const SuggestProjectForm = () => {
 			.filter((line) => line !== "")
 			.join("\n");
 
-		window.location.href = `mailto:${suggestProjectInbox}?subject=${encodeURIComponent(`Project suggestion: ${fields.title.trim()}`)}&body=${encodeURIComponent(body)}`;
+		window.location.href = `mailto:${inbox}?subject=${encodeURIComponent(`Project suggestion: ${fields.title.trim()}`)}&body=${encodeURIComponent(body)}`;
 	};
 
 	return (
@@ -119,7 +127,7 @@ const SuggestProjectForm = () => {
 				</Field>
 				<Field label="Ward or community *" id="suggest-ward" error={errors.ward}>
 					<Select id="suggest-ward" name="ward" value={fields.ward} placeholder="Select your ward or community" invalid={Boolean(errors.ward)} onChange={(value) => setField("ward", value)}>
-						{suggestProjectWards.map((ward) => (
+						{wards.map((ward) => (
 							<option key={ward} value={ward}>
 								{ward}
 							</option>
@@ -128,7 +136,7 @@ const SuggestProjectForm = () => {
 				</Field>
 				<Field label="Project category *" id="suggest-category" error={errors.category}>
 					<Select id="suggest-category" name="category" value={fields.category} placeholder="Select a category" invalid={Boolean(errors.category)} onChange={(value) => setField("category", value)}>
-						{suggestProjectCategories.map((category) => (
+						{categories.map((category) => (
 							<option key={category} value={category}>
 								{category}
 							</option>

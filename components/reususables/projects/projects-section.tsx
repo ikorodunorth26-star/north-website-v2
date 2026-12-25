@@ -4,14 +4,11 @@ import { useState } from "react";
 
 import { FeaturedNewsCard, NewsCard, NewsPagination, NewsToolbar } from "@/components/reususables/news";
 import { SectionHeading } from "@/components/reususables/site";
-import { projectCategories, projects, type CouncilProject } from "@/lib/content/projects";
+import { projectCategories, projects as staticProjects, type CouncilProject } from "@/lib/content/projects";
 
 import SuggestProjectBanner from "./suggest-project-banner";
 
 const pageSize = 9;
-
-const featuredProject = projects[0];
-const listedProjects = projects.slice(1);
 
 const projectMatches = (project: CouncilProject, category: string, query: string) => {
 	const matchesCategory = category === "all" || project.category === category;
@@ -19,7 +16,9 @@ const projectMatches = (project: CouncilProject, category: string, query: string
 	return matchesCategory && matchesSearch;
 };
 
-const ProjectsSection = () => {
+const ProjectsSection = ({ projects = staticProjects }: { projects?: CouncilProject[] }) => {
+	const featuredProject = projects[0];
+	const listedProjects = projects.slice(1);
 	const [activeCategory, setActiveCategory] = useState("all");
 	const [searchValue, setSearchValue] = useState("");
 	const query = searchValue.trim().toLowerCase();

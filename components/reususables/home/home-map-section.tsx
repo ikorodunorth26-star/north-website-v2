@@ -3,8 +3,12 @@ import { homeContent } from "@/lib/content/home";
 import HomeMapLoader from "./home-map-loader";
 import HomeSectionHeading from "./home-section-heading";
 
-const HomeMapSection = () => {
-	const { map } = homeContent;
+type HomeMapSectionProps = {
+	copy?: { eyebrow: string; title: string; description: string; cta: string };
+};
+
+const HomeMapSection = ({ copy = homeContent.map }: HomeMapSectionProps) => {
+	const map = copy;
 
 	return (
 		<section id="home-map" className="bg-[linear-gradient(to_bottom,#f1efe3_0%,#f1efe3_70%,#e0eba7_100%)] py-16 lg:py-24" aria-labelledby="home-map-heading">

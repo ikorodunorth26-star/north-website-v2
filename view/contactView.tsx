@@ -1,12 +1,14 @@
 import { ContactSection } from "@/components/reususables/contact";
 import { PageIntro } from "@/components/reususables/site";
-import { contactPage } from "@/lib/content/contact";
+import { resolveContactContent } from "@/lib/cms/pages";
 
-const ContactView = () => {
+const ContactView = async () => {
+	const contact = await resolveContactContent();
+
 	return (
 		<>
-			<PageIntro label={contactPage.label} title={contactPage.title} description={contactPage.description} />
-			<ContactSection />
+			<PageIntro label={contact.page.label} title={contact.page.title} description={contact.page.description} />
+			<ContactSection phones={contact.phones} emails={contact.emails} enquiryTopics={contact.enquiryTopics} officeHours={contact.officeHours} address={contact.address} />
 		</>
 	);
 };

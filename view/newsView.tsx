@@ -1,8 +1,10 @@
 import { NewsroomSection } from "@/components/reususables";
 import { PageIntro } from "@/components/reususables/site";
-import { featuredArticle, newsArticles } from "@/lib/content/news";
+import { resolveNewsList } from "@/lib/cms/news";
 
-const NewsView = () => {
+const NewsView = async () => {
+	const news = await resolveNewsList();
+
 	return (
 		<>
 			<PageIntro
@@ -10,7 +12,7 @@ const NewsView = () => {
 				title="News & Updates"
 				description="Official announcements, project updates and community programmes from your Local Council Development Area."
 			/>
-			<NewsroomSection featuredArticle={featuredArticle} articles={newsArticles} />
+			<NewsroomSection featuredArticle={news.featured} articles={news.articles} />
 		</>
 	);
 };

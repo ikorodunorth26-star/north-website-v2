@@ -1,15 +1,17 @@
 import { ManagementTeamSection } from "@/components/reususables/government";
 import { PageIntro } from "@/components/reususables/site";
 import { resolvePersonProfileHrefsByNames } from "@/lib/api/public-people";
-import { managementDirectory, managementTeamPage } from "@/lib/content/management-team";
+import { resolveManagementOfficers } from "@/lib/cms/people";
+import { managementTeamPage } from "@/lib/content/management-team";
 
 const ManagementTeamView = async () => {
-	const profileHrefs = await resolvePersonProfileHrefsByNames(managementDirectory.officers.map((officer) => officer.name));
+	const officers = await resolveManagementOfficers();
+	const profileHrefs = await resolvePersonProfileHrefsByNames(officers.map((officer) => officer.name));
 
 	return (
 		<>
 			<PageIntro label={managementTeamPage.label} title={managementTeamPage.title} description={managementTeamPage.description} />
-			<ManagementTeamSection profileHrefs={profileHrefs} />
+			<ManagementTeamSection profileHrefs={profileHrefs} officers={officers} />
 		</>
 	);
 };

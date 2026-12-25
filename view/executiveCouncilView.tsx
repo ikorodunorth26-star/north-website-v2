@@ -1,17 +1,19 @@
 import { ExecutiveCouncilSection } from "@/components/reususables/government";
 import { PageIntro } from "@/components/reususables/site";
 import { resolvePersonProfileHrefsByNames } from "@/lib/api/public-people";
-import { executiveDirectory, executiveCouncilPage, executiveOffice } from "@/lib/content/executive-council";
+import { resolveExecutiveDirectory } from "@/lib/cms/people";
+import { executiveCouncilPage } from "@/lib/content/executive-council";
 
 const ExecutiveCouncilView = async () => {
-	const names = [executiveOffice.name, ...executiveDirectory.members.map((member) => member.name)];
+	const directory = await resolveExecutiveDirectory();
+	const names = [directory.office.name, ...directory.members.map((member) => member.name)];
 	const profileHrefs = await resolvePersonProfileHrefsByNames(names);
-	const chairmanProfileHref = profileHrefs.get(executiveOffice.name) ?? null;
+	const chairmanProfileHref = profileHrefs.get(directory.office.name) ?? null;
 
 	return (
 		<>
 			<PageIntro label={executiveCouncilPage.label} title={executiveCouncilPage.title} description={executiveCouncilPage.description} />
-			<ExecutiveCouncilSection chairmanProfileHref={chairmanProfileHref} profileHrefs={profileHrefs} />
+			<ExecutiveCouncilSection chairmanProfileHref={chairmanProfileHref} profileHrefs={profileHrefs} office={directory.office} members={directory.members} />
 		</>
 	);
 };

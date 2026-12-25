@@ -9,6 +9,7 @@ import { ChevronDown, Menu, X } from "lucide-react";
 import { CouncilWordmark, SocialLinks } from "@/components/reususables/site";
 import { figmaAssets } from "@/lib/content/figma-assets";
 import { homeWards } from "@/lib/content/home";
+import type { CouncilSocialLink } from "@/lib/content/social";
 import { cn } from "@/lib/utils";
 
 type NavLink = {
@@ -45,7 +46,7 @@ const navigationLinks: NavItem[] = [
 
 const isNavGroup = (item: NavItem): item is { label: string; children: NavLink[] } => "children" in item;
 
-const Header = () => {
+const Header = ({ navigation = navigationLinks, socialLinks }: { navigation?: NavItem[]; socialLinks?: CouncilSocialLink[] }) => {
 	const pathname = usePathname();
 	const [menuOpen, setMenuOpen] = useState(false);
 	const [openMenu, setOpenMenu] = useState<string | null>(null);
@@ -84,7 +85,7 @@ const Header = () => {
 					</Link>
 
 					<div className="hidden items-center gap-8 lg:flex">
-						{navigationLinks.map((item) =>
+						{navigation.map((item) =>
 							isNavGroup(item) ? (
 								<div
 									key={item.label}
@@ -129,7 +130,7 @@ const Header = () => {
 								</Link>
 							),
 						)}
-						<SocialLinks tone="nav" />
+						<SocialLinks tone="nav" links={socialLinks} />
 					</div>
 
 					<button
@@ -149,7 +150,7 @@ const Header = () => {
 						id="mobile-navigation"
 						className="absolute inset-x-5 top-[76px] rounded-[28px] border border-white/10 bg-council-nav/95 p-2 shadow-nav backdrop-blur-[15px] md:inset-x-10 lg:hidden">
 						<div className="flex flex-col py-1">
-							{navigationLinks.map((item) =>
+							{navigation.map((item) =>
 								isNavGroup(item) ? (
 									<div key={item.label}>
 										<button
@@ -196,7 +197,7 @@ const Header = () => {
 							)}
 							<div className="mt-2 border-t border-white/10 px-2 pb-2 pt-4">
 								<p className="px-2 text-xs font-medium uppercase tracking-[0.08em] text-white/45">Follow us</p>
-								<SocialLinks className="mt-3" tone="nav" showHandles />
+								<SocialLinks className="mt-3" tone="nav" showHandles links={socialLinks} />
 							</div>
 						</div>
 					</div>
