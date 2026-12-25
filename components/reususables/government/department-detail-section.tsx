@@ -48,7 +48,7 @@ const DepartmentDetailSection = ({ department, hodProfileHref, departments, proj
 			<section className="bg-background py-16">
 				<div className="mx-auto grid w-full max-w-council items-start gap-10 px-5 md:px-10 lg:grid-cols-[minmax(0,732px)_minmax(280px,420px)] lg:justify-between lg:gap-16 min-[1408px]:px-0">
 					<div>
-						<p className="text-[11px] font-bold uppercase tracking-[0.16em] text-council-gold">{copy.heading}</p>
+						<p className="text-[11px] font-bold uppercase tracking-[0.16em] text-council-gold">{department.detailHeading || copy.heading}</p>
 						<h2 className="mt-3 text-[32px] font-medium leading-10 text-council-green sm:text-[42px] sm:leading-[48px]">{department.title}</h2>
 						<div className="mt-5 max-w-[732px] space-y-4 text-lg font-normal leading-7 text-council-subtle">
 							{department.paragraphs.map((paragraph) => (

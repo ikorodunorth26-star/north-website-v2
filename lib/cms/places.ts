@@ -79,9 +79,18 @@ export function mapWard(ward: PublicWard, fallback?: WardRecord): WardRecord {
 	};
 }
 
+function publishedDepartmentPhone(phone: string | null | undefined, fallback?: CouncilDepartment) {
+	const stored = phone?.trim();
+	if (!stored) return fallback?.phone;
+	const digits = stored.replace(/\([^)]*\)/g, "").replace(/\D/g, "");
+	const chairmanDesk = digits === "2348165442373" || digits === "08165442373";
+	if (chairmanDesk && fallback?.phone !== stored) return fallback?.phone;
+	return stored;
+}
+
 export function mapDepartment(department: PublicDepartment, fallback?: CouncilDepartment): CouncilDepartment {
-	const phone = department.phone || fallback?.phone;
-	const headPhone = fallback?.head.phone || phone;
+	const phone = publishedDepartmentPhone(department.phone, fallback);
+	const headPhone = phone || fallback?.head.phone;
 
 	return {
 		slug: department.slug,
@@ -96,6 +105,7 @@ export function mapDepartment(department: PublicDepartment, fallback?: CouncilDe
 		health: department.health ?? fallback?.health,
 		paragraphs: department.detailParagraphs?.length ? department.detailParagraphs : (fallback?.paragraphs ?? [department.description]),
 		responsibilities: department.responsibilities?.length ? department.responsibilities : (fallback?.responsibilities ?? []),
+		detailHeading: department.detailHeading || undefined,
 		head: {
 			name: department.headName || fallback?.head.name || "Head of Department",
 			role: department.headRole || fallback?.head.role || "Head of Department",
@@ -189,7 +199,13 @@ export const resolveLandmarks = cache(async () => {
 		landmarks: remote.length
 			? [...remote]
 					.sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
-					.map((landmark) => mapLandmark(landmark, landmarks.find((item) => item.title === landmark.title)))
+					.map((landmark) =>
+						mapLandmark(
+							landmark,
+							landmarks.find((item) => item.title === landmark.title) ??
+								landmarks.find((item) => item.place === landmark.place && item.group === landmark.group),
+						),
+					)
 			: landmarks,
 		cultureNotes: readCultureNotes(page?.content?.cultureNotes),
 		groups: groups.length ? groups : [...landmarkGroups],

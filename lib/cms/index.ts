@@ -1,4 +1,5 @@
 export { resolveSiteChrome } from "./chrome";
+export { cmsPageIntro } from "./metadata";
 export { resolveGalleryAlbum, resolveGalleryAlbums, listGallerySlugs } from "./gallery";
 export { resolveNewsArticle, resolveNewsList, listNewsSlugs, relatedNewsArticles } from "./news";
 export {

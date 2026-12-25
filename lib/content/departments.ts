@@ -63,6 +63,7 @@ export type CouncilDepartment = {
 	health?: boolean;
 	paragraphs: string[];
 	responsibilities: string[];
+	detailHeading?: string;
 	head: DepartmentHead;
 };
 

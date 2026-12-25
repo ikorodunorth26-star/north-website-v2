@@ -1,21 +1,31 @@
 import { executiveCouncilPage } from "@/lib/content/executive-council";
 import { JsonLd } from "@/components/reususables/site";
+import { cmsPageIntro } from "@/lib/cms/metadata";
 import { breadcrumbJsonLd, createPageMetadata } from "@/lib/seo";
 import { ExecutiveCouncilView } from "@/view";
 
-export const metadata = createPageMetadata({
+const fallback = {
 	title: "Executive Council",
 	description: executiveCouncilPage.description,
-	path: "/government/executive-council",
-});
+};
 
-const ExecutiveCouncilPage = () => {
+export async function generateMetadata() {
+	const intro = await cmsPageIntro("executive", fallback);
+	return createPageMetadata({
+		title: intro.title,
+		description: intro.description,
+		path: "/government/executive-council",
+	});
+}
+
+const ExecutiveCouncilPage = async () => {
+	const intro = await cmsPageIntro("executive", fallback);
 	return (
 		<>
 			<JsonLd
 				data={breadcrumbJsonLd([
 					{ name: "Home", path: "/" },
-					{ name: "Executive Council", path: "/government/executive-council" },
+					{ name: intro.title, path: "/government/executive-council" },
 				])}
 			/>
 			<ExecutiveCouncilView />
