@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { cn, ThemeProvider, InternetStatus, Satoshi } from "@/lib";
 import { JsonLd } from "@/components/reususables/site";
 import { GoogleTagManager, GoogleAnalytics } from "@next/third-parties/google";
@@ -69,9 +70,12 @@ export const viewport: Viewport = {
 	userScalable: false,
 };
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
+async function SiteJsonLd() {
 	const chrome = await resolveSiteChrome();
+	return <JsonLd data={siteJsonLd(chrome.seo)} />;
+}
 
+export default function RootLayout({ children }: { children: React.ReactNode }) {
 	return (
 		<html
 			lang="en-NG"
@@ -83,7 +87,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 					defaultTheme="light"
 					enableSystem
 					disableTransitionOnChange>
-					<JsonLd data={siteJsonLd(chrome.seo)} />
+					<Suspense fallback={null}>
+						<SiteJsonLd />
+					</Suspense>
 					<NextTopLoader
 						color="#c39828"
 						showSpinner={false}
